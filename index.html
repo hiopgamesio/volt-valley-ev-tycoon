@@ -1,0 +1,2089 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1720">
+  <meta name="description" content="Build the ultimate electric vehicle charging empire in Volt Valley: EV Charging Tycoon.">
+  <title>Volt Valley: EV Charging Tycoon</title>
+  <style>
+:root {
+  --ink: #eff9f4;
+  --muted: #a9c0b8;
+  --mint: #7af0c2;
+  --lime: #c7f36a;
+  --panel: rgba(8, 25, 29, .84);
+  --line: rgba(191, 255, 226, .15);
+  --shadow: 0 16px 44px rgba(0,0,0,.28);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #08151b; color: var(--ink); font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; touch-action: manipulation; }
+button { color: inherit; font: inherit; }
+#gameRoot { position: relative; width: 100vw; height: 100dvh; overflow: hidden; background: #0b1a20; isolation: isolate; touch-action: manipulation; overscroll-behavior: none; }
+#world { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.topbar { position: absolute; z-index: 3; left: 18px; right: 18px; top: 14px; min-height: 62px; display: flex; align-items: center; gap: 18px; pointer-events: none; }
+.brand-lockup, .stats-row, .icon-button { pointer-events: auto; }
+.brand-lockup { display: flex; align-items: center; gap: 10px; min-width: 210px; }
+.brand-mark { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; color: #0d2424; font-size: 25px; font-weight: 900; background: linear-gradient(145deg,#d6ff8d,#68e6b7); box-shadow: 0 5px 20px rgba(128,255,197,.22); }
+.brand-name { font-size: 13px; font-weight: 950; letter-spacing: .16em; line-height: 1.1; }
+.brand-sub { margin-top: 4px; color: #a7c8bb; font-size: 8px; letter-spacing: .2em; font-weight: 800; }
+.stats-row { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.stat-pill, .level-pill { min-width: 114px; height: 48px; display: flex; align-items: center; gap: 9px; padding: 7px 13px; border: 1px solid var(--line); border-radius: 13px; background: rgba(7,22,27,.72); backdrop-filter: blur(12px); box-shadow: 0 8px 20px rgba(0,0,0,.12); }
+.stat-icon { color: var(--mint); font-size: 18px; font-weight: 900; }
+.stat-pill small { display:block; color:#9eb8ae; font-size:8px; letter-spacing:.14em; font-weight:800; white-space:nowrap; }
+.stat-pill strong { display:block; margin-top:2px; font-size:14px; line-height:1.05; font-weight:900; font-variant-numeric:tabular-nums; }
+.level-pill { min-width: 70px; justify-content: space-between; color: #a9c8bd; font-size: 9px; letter-spacing: .14em; font-weight: 900; }
+.level-pill strong { color: var(--lime); font-size: 19px; }
+.icon-button { width: 42px; height: 42px; border-radius: 13px; border: 1px solid var(--line); background: rgba(7,22,27,.76); cursor: pointer; font-size: 18px; box-shadow: var(--shadow); }
+.panel-glass { background: linear-gradient(145deg,rgba(9,31,34,.93),rgba(8,23,29,.85)); border: 1px solid rgba(195,255,226,.16); box-shadow: var(--shadow); backdrop-filter: blur(16px); }
+.mission-card { position:absolute; z-index:2; top:92px; left:18px; width:246px; padding:15px 16px 13px; border-radius:17px; }
+.mission-top { display:flex; align-items:center; justify-content:space-between; }
+.eyebrow { font-size:8px; letter-spacing:.18em; font-weight:900; color:#91c8b4; }
+.tiny-count { color:#d6f77c; font-size:10px; font-weight:900; }
+.mission-card h1 { font-size:16px; letter-spacing:-.02em; margin:9px 0 5px; }
+.mission-card p { margin:0; color:#abc0b8; font-size:10px; line-height:1.45; min-height:29px; }
+.progress-track { margin-top:12px; height:6px; border-radius:12px; background:rgba(202,255,227,.12); overflow:hidden; }
+.progress-track span { display:block; width:0%; height:100%; border-radius:12px; background:linear-gradient(90deg,#65dcae,#d0f77d); transition:width .3s ease; }
+.milestone-reward { margin-top:10px; display:flex; justify-content:space-between; align-items:center; color:#a7bdb5; font-size:8px; letter-spacing:.13em; font-weight:800; }
+.milestone-reward strong { color:#d0f77d; font-size:11px; letter-spacing:0; }
+.station-label { position:absolute; z-index:2; top:104px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:8px; padding:7px 11px; border-radius:20px; background:rgba(8,24,27,.53); border:1px solid rgba(207,255,228,.12); color:#d7eee4; font-size:8px; letter-spacing:.13em; font-weight:900; white-space:nowrap; backdrop-filter:blur(8px); }
+.live-dot, .traffic-dot { width:7px; height:7px; border-radius:50%; display:inline-block; background:#76efb7; box-shadow:0 0 0 4px rgba(118,239,183,.12); }
+.weather-tag { color:#e1f2a5; font-size:8px; margin-left:4px; }
+.build-dock { position:absolute; z-index:3; top:92px; right:18px; bottom:78px; width:264px; border-radius:18px; display:flex; flex-direction:column; padding:14px 13px 10px; }
+.dock-heading { display:flex; align-items:center; justify-content:space-between; padding:0 4px 11px; border-bottom:1px solid rgba(201,255,229,.12); }
+.dock-heading h2 { margin:4px 0 0; font-size:15px; letter-spacing:-.02em; }
+.bolt-badge { display:grid; place-items:center; width:31px; height:31px; border-radius:10px; background:rgba(125,235,184,.13); color:#cfff7b; font-size:20px; }
+.build-list { display:flex; flex-direction:column; gap:7px; touch-action:pan-x; overscroll-behavior-x:contain; padding-top:10px; overflow:auto; scrollbar-width:thin; scrollbar-color:rgba(140,226,184,.3) transparent; }
+.build-card { display:flex; align-items:center; min-height:54px; width:100%; gap:9px; border:1px solid rgba(195,255,226,.09); border-radius:12px; background:rgba(219,255,239,.045); padding:7px 8px; text-align:left; cursor:pointer; transition:background .15s,border-color .15s,transform .15s; }
+.build-card:hover:not(:disabled) { transform:translateY(-1px); border-color:rgba(129,244,193,.45); background:rgba(127,235,188,.12); }
+.build-card:active:not(:disabled) { transform:scale(.985); }
+.build-card:disabled { opacity:.45; cursor:not-allowed; }
+.build-art { flex:0 0 34px; width:34px; height:34px; display:grid; place-items:center; border-radius:10px; font-size:18px; font-weight:900; color:#caff94; background:linear-gradient(140deg,rgba(116,236,187,.23),rgba(116,236,187,.06)); }
+.fast-art { color:#95e8ff; background:rgba(101,205,247,.13); }
+.solar-art { color:#ffe58b; background:rgba(255,216,102,.12); }
+.battery-art { color:#b9eaff; background:rgba(112,183,238,.13); }
+.cafe-art { color:#ffd2a1; background:rgba(251,164,107,.13); }
+.mechanic-art { color:#d9d0ff; background:rgba(164,148,250,.14); }
+.build-copy { min-width:0; display:flex; flex-direction:column; gap:3px; flex:1; }
+.build-copy strong { font-size:10px; font-weight:850; }
+.build-copy small { color:#95ada4; font-size:8px; white-space:nowrap; }
+.build-price { color:#d1f47f; font-size:10px; font-weight:900; white-space:nowrap; }
+.dock-footer { display:flex; align-items:center; gap:7px; padding:10px 4px 0; margin-top:auto; color:#91aa9f; font-size:9px; border-top:1px solid rgba(201,255,229,.1); }
+.crew-dot { width:6px; height:6px; border-radius:50%; background:#7beab9; }
+.world-hint { position:absolute; z-index:2; left:50%; bottom:83px; transform:translateX(-50%); padding:8px 13px; border-radius:20px; color:#e5f6ed; font-size:10px; font-weight:700; background:rgba(7,23,27,.63); border:1px solid rgba(207,255,228,.12); backdrop-filter:blur(8px); white-space:nowrap; }
+.hint-key { display:inline-grid; place-items:center; padding:3px 6px; margin-right:5px; border-radius:5px; background:rgba(207,255,228,.13); color:#d9fa8e; font-size:8px; letter-spacing:.12em; }
+.bottom-hud { position:absolute; z-index:3; left:18px; right:18px; bottom:13px; min-height:45px; display:flex; align-items:center; gap:9px; pointer-events:none; }
+.traffic-chip, .capacity-chip, .eco-chip { display:flex; align-items:center; gap:8px; border:1px solid rgba(195,255,226,.13); border-radius:12px; background:rgba(7,22,27,.72); backdrop-filter:blur(12px); padding:9px 12px; color:#b7cbc2; font-size:9px; }
+.traffic-chip b, .capacity-chip strong, .eco-chip b { color:#f0fbf4; font-size:11px; }
+.capacity-chip span { color:#92aca2; font-size:8px; letter-spacing:.12em; font-weight:900; }
+.capacity-chip strong { color:#d5f58c; }
+.eco-chip { margin-left:auto; }
+.controls-note { color:rgba(218,240,229,.7); font-size:8px; letter-spacing:.12em; font-weight:800; text-align:right; }
+.challenge-banner { position:absolute; z-index:5; top:166px; left:50%; transform:translateX(-50%); width:min(485px,calc(100% - 30px)); display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:14px; border:1px solid rgba(255,208,112,.37); background:rgba(47,36,17,.94); box-shadow:0 10px 35px rgba(0,0,0,.35); }
+.challenge-banner[hidden] { display:none; }
+.challenge-icon { width:32px; height:32px; display:grid; place-items:center; border-radius:10px; background:rgba(255,206,102,.16); color:#ffda80; font-size:18px; }
+.challenge-copy { flex:1; min-width:0; }
+.challenge-copy strong { display:block; color:#ffe5ae; font-size:11px; }
+.challenge-copy span { display:block; color:#cfb98d; margin-top:2px; font-size:9px; }
+.challenge-action { padding:8px 11px; border:0; border-radius:9px; background:#f0c36a; color:#32240f; font-size:8px; font-weight:950; cursor:pointer; white-space:nowrap; }
+.challenge-dismiss { border:0; background:transparent; color:#d3c29e; font-size:20px; cursor:pointer; padding:0 2px; }
+.toast { position:absolute; z-index:9; left:50%; top:50%; transform:translate(-50%,-50%) translateY(12px); padding:11px 16px; border:1px solid rgba(203,255,228,.2); border-radius:12px; background:rgba(9,31,34,.96); color:#e9fff2; font-size:11px; font-weight:850; opacity:0; pointer-events:none; transition:opacity .2s,transform .2s; box-shadow:var(--shadow); white-space:nowrap; }
+.toast.show { opacity:1; transform:translate(-50%,-50%); }
+.level-overlay, .pause-overlay { position:absolute; z-index:10; inset:0; display:grid; place-items:center; background:rgba(3,12,17,.57); backdrop-filter:blur(8px); }
+.level-overlay[hidden], .pause-overlay[hidden] { display:none; }
+.overlay-card { width:min(380px,calc(100% - 32px)); border-radius:23px; padding:27px 27px 24px; text-align:center; }
+.win-icon, .pause-symbol { display:grid; place-items:center; width:54px; height:54px; margin:0 auto 16px; border-radius:18px; color:#1d3430; font-size:29px; font-weight:900; background:linear-gradient(145deg,#d8ff8e,#6ce6b6); box-shadow:0 7px 25px rgba(124,234,180,.24); }
+.overlay-card h2 { margin:8px 0; font-size:24px; letter-spacing:-.04em; }
+.overlay-card p { margin:0 auto; max-width:290px; color:#afc8bd; font-size:11px; line-height:1.55; }
+.reward-chip { display:inline-block; margin:17px 0 16px; padding:7px 12px; border-radius:20px; color:#d9f98d; background:rgba(194,243,106,.11); border:1px solid rgba(194,243,106,.19); font-size:10px; font-weight:950; letter-spacing:.1em; }
+.primary-button { width:100%; display:flex; align-items:center; justify-content:center; gap:16px; border:0; border-radius:12px; padding:14px 16px; cursor:pointer; color:#0d2928; background:linear-gradient(100deg,#d8ff8b,#73e7b7); font-size:10px; font-weight:950; letter-spacing:.09em; box-shadow:0 7px 20px rgba(122,239,187,.15); }
+.primary-button span { font-size:16px; }
+.pause-card { padding-top:25px; }
+.pause-symbol { font-size:22px; }
+.text-button { margin-top:14px; border:0; padding:7px; background:transparent; color:#95b2a6; font-size:9px; cursor:pointer; text-decoration:underline; }
+@media (max-width: 900px) {
+  .topbar { left:10px; right:10px; top:9px; gap:7px; }
+  .brand-lockup { min-width:150px; gap:7px; }
+  .brand-mark { width:32px; height:32px; border-radius:10px; }
+  .brand-name { font-size:10px; }
+  .brand-sub { font-size:6px; }
+  .stat-pill { min-width:80px; height:40px; padding:5px 8px; gap:6px; }
+  .stat-pill small { font-size:6px; }
+  .stat-pill strong { font-size:11px; }
+  .stat-icon { font-size:14px; }
+  .level-pill { min-width:54px; height:40px; padding:5px 8px; font-size:7px; }
+  .level-pill strong { font-size:15px; }
+  .icon-button { width:36px; height:36px; }
+  .mission-card { top:62px; left:10px; width:205px; padding:11px 12px; }
+  .mission-card h1 { font-size:13px; }
+  .mission-card p { font-size:9px; }
+  .station-label { top:68px; font-size:7px; }
+  .build-dock { top:auto; left:10px; right:10px; bottom:60px; width:auto; height:104px; padding:8px; border-radius:14px; }
+  .dock-heading { padding:0 3px 6px; }
+  .dock-heading .eyebrow { font-size:7px; }
+  .dock-heading h2 { font-size:11px; margin:2px 0 0; }
+  .bolt-badge { width:24px; height:24px; font-size:15px; }
+  .build-list { flex-direction:row; overflow-x:auto; overflow-y:hidden; gap:6px; padding-top:6px; }
+  .build-card { flex:0 0 155px; min-height:47px; padding:5px; gap:6px; }
+  .build-art { flex-basis:29px; width:29px; height:29px; font-size:15px; }
+  .build-copy strong { font-size:8px; }
+  .build-copy small { font-size:7px; }
+  .build-price { font-size:8px; }
+  .dock-footer { display:none; }
+  .bottom-hud { left:10px; right:10px; bottom:8px; min-height:40px; gap:5px; }
+  .traffic-chip,.capacity-chip,.eco-chip { padding:7px 8px; font-size:8px; gap:5px; }
+  .traffic-chip b,.capacity-chip strong,.eco-chip b { font-size:9px; }
+  .controls-note { display:none; }
+  .world-hint { bottom:171px; font-size:8px; max-width:calc(100% - 24px); overflow:hidden; text-overflow:ellipsis; }
+  .challenge-banner { top:198px; padding:7px 8px; gap:7px; }
+  .challenge-copy strong { font-size:9px; }
+  .challenge-copy span { font-size:7px; }
+  .challenge-action { font-size:7px; padding:7px 8px; }
+}
+@media (max-width: 560px) {
+  .brand-lockup { min-width:0; }
+  .brand-sub { display:none; }
+  .stats-row { gap:4px; }
+  .stat-pill { min-width:0; padding:5px 7px; }
+  .stat-pill:nth-child(2) { display:none; }
+  .stat-pill small { letter-spacing:.06em; }
+  .stat-pill strong { font-size:10px; }
+  .level-pill { min-width:48px; }
+  .mission-card { width:170px; top:57px; }
+  .station-label { top:64px; left:auto; right:10px; transform:none; max-width:calc(100% - 195px); overflow:hidden; }
+  .weather-tag { display:none; }
+  .build-dock { height:100px; }
+  .challenge-banner { top:188px; }
+  .eco-chip { display:none; }
+  .world-hint { bottom:165px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration:.01ms !important; animation-duration:.01ms !important; }
+}
+.property-divider { color:#8fb4a4; font-size:8px; letter-spacing:.12em; font-weight:800; padding:12px 3px 3px; border-top:1px solid rgba(201,255,229,.12); margin-top:5px; }
+.property-card { border-color:rgba(255,210,128,.2); background:rgba(50,64,54,.62); }
+.property-card .build-price { color:#f4d28a; }
+@media (max-width:900px) { .property-divider { flex:0 0 auto; align-self:center; padding:0 8px; margin:0; border:0; border-left:1px solid rgba(201,255,229,.15); height:34px; display:flex; align-items:center; max-width:95px; line-height:1.4; } .property-card { flex:0 0 175px; } }
+.utility-button { pointer-events:auto; border:1px solid rgba(195,255,226,.18); border-radius:11px; background:rgba(7,22,27,.78); color:#d6f7e7; padding:10px 12px; font-size:9px; font-weight:900; letter-spacing:.08em; cursor:pointer; white-space:nowrap; }
+.utility-button:hover,.close-management:hover { border-color:rgba(129,244,193,.55); background:rgba(127,235,188,.14); }
+.management-overlay { position:absolute; z-index:12; inset:0; display:grid; place-items:center; padding:18px; background:rgba(3,12,17,.76); backdrop-filter:blur(9px); }
+.management-overlay[hidden] { display:none; }
+.management-window { width:min(1060px,100%); max-height:min(92dvh,850px); overflow:auto; border-radius:20px; padding:20px; }
+.management-head { display:flex; justify-content:space-between; gap:18px; align-items:flex-start; margin-bottom:16px; }
+.management-head h2 { margin:5px 0 4px; font-size:23px; letter-spacing:-.04em; }
+.management-head p { margin:0; color:#a9c0b8; font-size:11px; }
+.close-management { width:34px; height:34px; border:1px solid var(--line); border-radius:10px; color:#e8f8ef; background:rgba(255,255,255,.06); font-size:23px; cursor:pointer; }
+.city-layout { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(220px,.8fr); gap:14px; }
+.city-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; padding:12px; border-radius:15px; background:rgba(87,139,111,.13); background-image:linear-gradient(35deg,transparent 47%,rgba(173,221,186,.07) 48%,rgba(173,221,186,.07) 52%,transparent 53%); }
+.plot-tile { min-height:112px; display:flex; flex-direction:column; align-items:flex-start; justify-content:space-between; gap:7px; border:1px solid rgba(195,255,226,.13); border-radius:12px; padding:10px; text-align:left; color:#eff9f4; background:linear-gradient(145deg,rgba(52,94,78,.8),rgba(20,53,48,.88)); cursor:pointer; }
+.plot-tile.selected { outline:2px solid #c7f36a; background:linear-gradient(145deg,rgba(91,137,91,.9),rgba(27,75,58,.95)); }
+.plot-tile.owned { border-color:rgba(122,240,194,.55); }
+.plot-tile.locked { opacity:.58; background:rgba(46,57,56,.7); }
+.plot-icon { font-size:24px; }.plot-name { font-size:10px; font-weight:900; }.plot-meta { color:#b6d0c3; font-size:8px; }
+.plot-details { min-height:250px; padding:17px; border:1px solid var(--line); border-radius:15px; background:rgba(2,15,19,.45); }
+.plot-details h3 { margin:8px 0; font-size:19px; }.plot-details p { color:#a9c0b8; font-size:10px; line-height:1.55; }
+.plot-metrics { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:13px 0; }.plot-metrics div,.analytics-kpis div { padding:10px; border:1px solid var(--line); border-radius:10px; background:rgba(255,255,255,.035); }.plot-metrics small,.analytics-kpis small { display:block; color:#91aa9f; font-size:8px; letter-spacing:.1em; }.plot-metrics strong,.analytics-kpis strong { display:block; margin-top:5px; color:#d6f58c; font-size:15px; }
+.plot-actions { display:flex; gap:7px; }.plot-actions button,.worker-button { flex:1; border:0; border-radius:9px; padding:10px; color:#102c26; background:linear-gradient(100deg,#d8ff8b,#73e7b7); font-size:9px; font-weight:950; cursor:pointer; }.plot-actions button:disabled,.worker-button:disabled { opacity:.4; cursor:not-allowed; }
+.management-foot { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:14px; color:#9eb8ae; font-size:9px; }.compact-button { width:auto; padding:11px 15px; white-space:nowrap; }.analytics-kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:9px; margin-bottom:12px; }.chart-card { padding:15px; border:1px solid var(--line); border-radius:14px; background:rgba(2,15,19,.38); }.chart-title { display:flex; justify-content:space-between; color:#e7f8ed; font-size:11px; }.chart-title span { color:#8fa99e; font-size:9px; }#revenueChart { display:block; width:100%; height:210px; margin-top:10px; }
+.station-roster { display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin-top:12px; }.station-card { padding:12px; border:1px solid var(--line); border-radius:12px; background:rgba(255,255,255,.035); }.station-card strong { display:block; font-size:10px; }.station-card small { display:block; color:#9eb8ae; margin:5px 0 9px; font-size:8px; }.worker-button { width:100%; padding:9px; }
+@media(max-width:900px){.utility-button{padding:8px 7px;font-size:7px}.management-window{padding:13px}.city-layout{grid-template-columns:1fr}.city-grid{gap:6px;padding:8px}.plot-tile{min-height:88px;padding:7px}.plot-details{min-height:0}.analytics-kpis{grid-template-columns:repeat(2,1fr)}.station-roster{grid-template-columns:1fr 1fr}.management-foot{align-items:stretch;flex-direction:column}.compact-button{width:100%}}
+@media(max-width:560px){.topbar{gap:4px}.utility-button{font-size:6px;padding:7px 5px}.management-overlay{padding:7px}.management-window{max-height:96dvh}.management-head h2{font-size:18px}.plot-tile{min-height:80px}.plot-icon{font-size:19px}.station-roster{grid-template-columns:1fr}}
+
+/* ===== Hyper City v3: bank, jobs, locations ===== */
+.mission-card:not(#goalCard), .utility-button { display:none !important; }
+:root { --glow: 0 0 0 1px rgba(199,243,106,.25), 0 10px 30px rgba(122,240,194,.12); }
+.panel-glass { border-radius:18px; }
+.stat-pill, .level-pill { background:linear-gradient(145deg,rgba(10,34,38,.85),rgba(7,22,27,.75)); }
+.cash-pill { border-color:rgba(199,243,106,.4); box-shadow:var(--glow); }
+.cash-pill strong { color:#d9ff7e; font-size:16px; }
+#goalCard { width:262px; }
+#goalCard h1 { margin:7px 0 6px; }
+.goal-list { list-style:none; margin:0 0 8px; padding:0; display:grid; gap:5px; }
+.goal-list li { display:flex; gap:7px; align-items:center; font-size:10px; color:#d3e6dd; line-height:1.3; }
+.goal-list li i { flex:0 0 17px; height:17px; border-radius:50%; display:grid; place-items:center; font-style:normal; font-size:10px; border:1.5px solid rgba(199,243,106,.5); color:#c7f36a; }
+.goal-list li.ok { color:#8fb09f; text-decoration:line-through; }
+.goal-list li.ok i { background:#c7f36a; color:#12332c; border-color:#c7f36a; }
+.goal-list b { margin-left:auto; color:#d9ff7e; }
+.goal-job { display:flex; gap:6px; align-items:center; padding-top:8px; border-top:1px solid rgba(201,255,229,.12); font-size:9px; color:#c8ddd3; }
+.goal-job span { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.goal-job b { color:#ffd98a; font-variant-numeric:tabular-nums; }
+.goal-job.idle { color:#9ab5a9; }
+#goalCard .progress-track { margin-top:6px; }
+#nav { display:flex; gap:6px; margin-left:auto; pointer-events:auto; }
+#nav button { position:relative; width:52px; height:44px; border:1px solid rgba(199,243,106,.32); border-radius:12px; background:linear-gradient(145deg,rgba(20,58,52,.95),rgba(9,30,33,.9)); color:#d6f7e7; font-size:7px; font-weight:900; letter-spacing:.08em; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; box-shadow:var(--glow); }
+#nav button b { font-size:16px; line-height:1; }
+#nav button:hover { border-color:#c7f36a; transform:translateY(-1px); }
+#nav i { position:absolute; top:4px; right:5px; width:9px; height:9px; border-radius:50%; background:#ff7a59; box-shadow:0 0 0 3px rgba(255,122,89,.25); animation:pulse 1s infinite; }
+#nav i[hidden] { display:none; }
+@keyframes pulse { 50% { transform:scale(1.3); } }
+.eco-chip { margin-left:0 !important; }
+#locBar { position:absolute; z-index:4; top:78px; left:50%; transform:translateX(-50%); display:flex; gap:5px; max-width:calc(100% - 560px); overflow-x:auto; padding:4px; border-radius:16px; background:rgba(7,22,27,.62); backdrop-filter:blur(10px); border:1px solid rgba(207,255,228,.12); scrollbar-width:none; }
+#locBar button { flex:0 0 auto; border:1px solid rgba(195,255,226,.12); border-radius:11px; padding:7px 9px; font-size:11px; font-weight:800; background:rgba(255,255,255,.05); cursor:pointer; white-space:nowrap; }
+#locBar button.own { border-color:rgba(122,240,194,.55); background:rgba(122,240,194,.12); }
+#locBar button.lock { opacity:.5; }
+#locBar button.on { background:linear-gradient(100deg,#d8ff8b,#73e7b7); color:#0f2d28; border-color:transparent; }
+.station-label { top:122px; }
+#locPanel { position:absolute; z-index:4; right:18px; bottom:78px; width:300px; padding:14px; }
+#locPanel[hidden] { display:none; }
+.visiting .build-dock, .visiting .station-label, .visiting .world-hint { display:none; }
+.lp-h { display:flex; align-items:center; gap:8px; margin-bottom:8px; font-size:13px; }
+.lp-h b { flex:1; }
+.tag { font-size:8px; font-weight:900; letter-spacing:.1em; padding:4px 7px; border-radius:8px; }
+.tag.g { background:rgba(199,243,106,.15); color:#d2f77b; } .tag.a { background:rgba(255,207,124,.15); color:#ffcf7c; }
+.lp-back { border:1px solid var(--line); background:rgba(255,255,255,.06); border-radius:9px; font-size:8px; font-weight:900; padding:6px 8px; cursor:pointer; }
+.lp-s { display:flex; gap:10px; flex-wrap:wrap; font-size:9px; color:#9eb8ae; margin-bottom:10px; }
+.lp-s b { color:#e8fbd0; }
+.lp-a { display:grid; gap:6px; }
+.lp-a button, .job button, .wide { border:0; border-radius:11px; padding:10px; color:#0f2d28; background:linear-gradient(100deg,#d8ff8b,#73e7b7); font-size:10px; font-weight:950; cursor:pointer; text-align:left; display:flex; flex-direction:column; gap:2px; }
+.lp-a button small { font-size:8px; font-weight:700; opacity:.75; }
+.lp-a button.poor, .job button.poor { background:rgba(255,255,255,.1); color:#b9cdc4; }
+.lp-a button:disabled, .job button:disabled { opacity:.4; cursor:not-allowed; }
+.lp-lock { padding:10px; border-radius:10px; background:rgba(255,207,124,.1); color:#ffd98a; font-size:10px; line-height:1.5; }
+.wide { width:100%; margin-bottom:8px; align-items:center; }
+.hub-tabs { display:flex; gap:6px; margin-bottom:14px; }
+.hub-tabs button { flex:1; padding:11px 6px; border:1px solid var(--line); border-radius:12px; background:rgba(255,255,255,.04); font-size:10px; font-weight:900; cursor:pointer; }
+.hub-tabs button.on { background:linear-gradient(100deg,#d8ff8b,#73e7b7); color:#0f2d28; border-color:transparent; }
+#hubBody h4 { margin:16px 0 8px; font-size:10px; letter-spacing:.14em; color:#91c8b4; }
+.plot-metrics.four { grid-template-columns:repeat(4,1fr); }
+.bad { color:#ff9a7a !important; }
+.job { padding:11px 12px; margin-bottom:7px; border:1px solid var(--line); border-radius:13px; background:rgba(255,255,255,.04); }
+.job.act { border-color:rgba(199,243,106,.4); background:rgba(199,243,106,.06); }
+.jh { display:flex; justify-content:space-between; gap:8px; font-size:11px; margin-bottom:4px; }
+.jh span { color:#ffd98a; font-weight:900; white-space:nowrap; }
+.job small { color:#9eb8ae; font-size:9px; line-height:1.5; display:block; }
+.jr { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:8px; font-size:9px; color:#d3e6dd; }
+.jr button { flex:0 0 auto; padding:8px 14px; align-items:center; }
+.mini { height:5px; border-radius:6px; background:rgba(202,255,227,.12); overflow:hidden; margin-top:5px; }
+.mini.big { height:8px; margin:6px 0; } .mini.grow { flex:1; }
+.mini span { display:block; height:100%; background:linear-gradient(90deg,#65dcae,#d0f77d); }
+.rankbar { display:flex; align-items:center; gap:12px; padding:12px; border:1px solid rgba(199,243,106,.35); border-radius:13px; background:rgba(199,243,106,.06); flex-wrap:wrap; }
+.rankbar strong { display:block; font-size:16px; color:#d9ff7e; } .rankbar small { color:#9eb8ae; font-size:9px; }
+.bosses { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:7px; }
+.boss { display:flex; gap:9px; align-items:center; padding:9px; border:1px solid var(--line); border-radius:12px; background:rgba(255,255,255,.04); }
+.boss.off { opacity:.5; } .boss .bi { font-size:22px; } .boss div { flex:1; min-width:0; } .boss b { font-size:10px; } .boss small { display:block; color:#9eb8ae; font-size:8px; margin-top:2px; }
+.empty { color:#8fa89d; font-size:10px; margin:6px 2px; }
+.bill { margin:10px 0 2px; padding:10px 12px; border-radius:11px; background:rgba(255,207,124,.1); color:#ffe2a8; font-size:10px; }
+.management-foot b { color:#d9ff7e; }
+@media (max-width:900px) {
+  #goalCard { width:205px; padding:10px 11px; } .goal-list li { font-size:9px; } #goalCard h1 { font-size:12px; margin:5px 0; }
+  #locBar { top:auto; bottom:168px; max-width:calc(100% - 20px); } .station-label { top:68px; }
+  #locPanel { left:10px; right:10px; bottom:56px; width:auto; padding:10px; } .lp-a { grid-template-columns:repeat(3,1fr); } .lp-a button { padding:8px 6px; font-size:9px; } .lp-a button small { font-size:7px; }
+  .visiting #locBar { bottom:auto; top:auto; bottom:190px; }
+  #nav button { width:46px; height:40px; } .hub-tabs button { font-size:8px; }
+  .plot-metrics.four { grid-template-columns:repeat(2,1fr); } .wide { margin-top:8px; }
+}
+@media (max-width:560px) { #goalCard { width:178px; } #nav button { width:42px; } #nav { gap:4px; } .traffic-chip span:last-child { font-size:7px; } }
+
+/* ===== v4: cities, daily rewards, ads ===== */
+#sideBtns { position:absolute; z-index:4; left:18px; top:258px; display:flex; flex-direction:column; gap:7px; }
+#sideBtns button { width:52px; height:46px; border:1px solid rgba(199,243,106,.32); border-radius:13px; background:linear-gradient(145deg,rgba(20,58,52,.95),rgba(9,30,33,.9)); font-size:15px; font-weight:900; color:#e9fff2; cursor:pointer; box-shadow:var(--glow); }
+#sideBtns button#boostBtn { font-size:10px; }
+#sideBtns button.ready { border-color:#ffd98a; animation:glow 1.2s infinite; }
+@keyframes glow { 50% { box-shadow:0 0 0 5px rgba(255,217,138,.25); } }
+.ad-btn { width:100%; border:0; border-radius:12px; padding:12px; background:linear-gradient(100deg,#ffd98a,#ff9f6b); color:#3a1d0b; font-size:10px; font-weight:950; letter-spacing:.06em; cursor:pointer; margin-bottom:8px; }
+.ad-btn.poor { background:rgba(255,255,255,.1); color:#b9cdc4; }
+.ad-btn[hidden] { display:none; }
+.adrow { margin:8px 0; } .adrow .ad-btn { margin-bottom:3px; } .adrow small { color:#9eb8ae; font-size:9px; }
+.daily7 { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin-bottom:12px; }
+.day { padding:9px 3px; text-align:center; border:1px solid var(--line); border-radius:11px; background:rgba(255,255,255,.04); }
+.day small { display:block; font-size:7px; color:#91aa9f; letter-spacing:.1em; } .day b { font-size:10px; display:block; margin-top:4px; } .day em { display:block; font-size:7px; color:#ffd98a; font-style:normal; margin-top:2px; }
+.day.now { border-color:#ffd98a; background:rgba(255,217,138,.1); } .day.got { opacity:.5; border-color:rgba(199,243,106,.5); }
+.worldgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:9px; }
+.city-card { display:flex; flex-direction:column; gap:4px; padding:12px; border:1px solid var(--line); border-radius:14px; background:linear-gradient(145deg,rgba(52,94,78,.7),rgba(20,53,48,.85)); }
+.city-card.here { border-color:#c7f36a; } .city-card.off { opacity:.75; }
+.city-card .ci { font-size:26px; } .city-card b { font-size:13px; } .city-card small { color:#a9c0b8; font-size:9px; }
+.city-card button { margin-top:6px; border:0; border-radius:10px; padding:9px; font-size:9px; font-weight:950; background:linear-gradient(100deg,#d8ff8b,#73e7b7); color:#0f2d28; cursor:pointer; }
+.city-card button:disabled { opacity:.45; } .city-card button.poor { background:rgba(255,255,255,.12); color:#b9cdc4; }
+.hub-tabs { overflow-x:auto; } .hub-tabs button { white-space:nowrap; }
+@media (max-width:900px) { #sideBtns { left:10px; top:212px; } #sideBtns button { width:44px; height:40px; } .hub-tabs button { padding:9px 8px; font-size:8px; } .daily7 { gap:3px; } .day b { font-size:8px; } }
+.lp-a > [data-claim] { grid-column:1 / -1; align-items:center; }
+
+/* ===== v5: Poki reward prompt, responsive tuning ===== */
+#adSheet { z-index:14; } #adSheet[hidden] { display:none; }
+.ad-card { width:min(92vw,340px); padding:20px; display:grid; gap:10px; text-align:center; margin:auto; }
+.ad-card h3 { margin:0; font-size:18px; } .ad-card p { margin:0 0 6px; color:#b9d0c6; font-size:12px; }
+.ad-card .primary-button { width:100%; padding:16px 10px; font-size:12px; justify-content:center; }
+.ad-card .ad-btn { margin:0; padding:11px; font-size:10px; }
+#continueButton + #adDouble { margin-top:10px; }
+.ad-btn { background:linear-gradient(100deg,#ffd98a,#ff9f6b) !important; }
+.ad-btn.poor { background:rgba(255,255,255,.1) !important; }
+
+/* ===== v5: portrait spacing ===== */
+@media (max-width:900px) and (orientation:portrait) { #goalCard { top:74px; } #sideBtns { top:236px; } .station-label { top:74px; left:auto; right:10px; transform:none; } }
+
+/* ===== v5: compact landscape (phones, Poki 640x360 / 836x470 / 1031x580) ===== */
+@media (max-width:1100px) and (orientation:landscape) and (max-height:600px) {
+  .topbar { top:5px; left:8px; right:8px; min-height:38px; gap:8px; }
+  .brand-lockup { min-width:0; } .brand-sub { display:none; } .brand-name { font-size:10px; }
+  .brand-mark { width:30px; height:30px; border-radius:9px; }
+  .stat-pill, .level-pill { min-width:0; height:34px; padding:3px 9px; gap:5px; border-radius:10px; }
+  .stat-pill small { font-size:6px; } .stat-pill strong, .cash-pill strong { font-size:12px; }
+  .icon-button { width:34px; height:34px; }
+  .mission-card:not(#goalCard) { display:none !important; }
+  #goalCard { top:46px; left:8px; width:190px; padding:8px 10px; }
+  #goalCard h1 { font-size:11px; margin:3px 0 4px; } .goal-list { margin:0; gap:3px; } .goal-list li { font-size:8px; }
+  #goalCard .goal-job, #goalCard .progress-track { display:none; } #goalCard .eyebrow { font-size:6px; }
+  .station-label { display:none; }
+  #sideBtns { left:auto; right:8px; top:46px; } #sideBtns button { width:36px; height:34px; font-size:13px; }
+  #locBar { top:46px; bottom:auto; left:206px; right:54px; transform:none; max-width:none; }
+  #locBar button { padding:5px 7px; font-size:10px; }
+  .build-dock { top:auto; left:8px; right:8px; bottom:42px; width:auto; height:62px; padding:5px; border-radius:12px; }
+  .dock-heading, .dock-footer { display:none; }
+  .build-list { flex-direction:row; padding-top:0; overflow-x:auto; overflow-y:hidden; height:100%; align-items:stretch; }
+  .build-card { flex:0 0 150px; min-height:0; padding:4px 6px; gap:6px; }
+  .bottom-hud { left:8px; right:8px; bottom:4px; min-height:34px; gap:5px; }
+  #nav button { width:42px; height:34px; font-size:6px; } #nav button b { font-size:13px; }
+  .traffic-chip, .capacity-chip, .eco-chip { height:34px; padding:3px 9px; font-size:9px; } .eco-chip { display:none; }
+  #locPanel { left:auto; right:8px; bottom:42px; width:250px; padding:9px; top:auto; }
+  .lp-a { grid-template-columns:1fr; gap:4px; } .lp-a button { padding:6px 8px; flex-direction:row; justify-content:space-between; align-items:center; } .lp-h { margin-bottom:4px; } .lp-s { margin-bottom:5px; }
+  .visiting #locBar { bottom:auto; top:46px; }
+  .management-window { max-height:calc(100dvh - 12px); overflow:auto; }
+  .city-layout { grid-template-columns:1fr 1fr; }
+}
+@media (max-width:1100px) and (orientation:landscape) and (max-height:600px) {
+  .management-window { padding:10px 12px; }
+  .management-head p, .management-head .eyebrow { display:none; } .management-head h2 { font-size:15px; margin:0; }
+  .close-management { width:32px; height:32px; } .hub-tabs { margin-bottom:8px; } .hub-tabs button { padding:7px 6px; font-size:9px; }
+  .overlay-card, .level-card { max-height:calc(100dvh - 12px); overflow:auto; }
+}
+@media (max-width:900px) and (orientation:portrait) and (max-height:640px) { #sideBtns { flex-direction:row; } }
+/* v6: tighter portrait phones, more room for the station */
+@media (max-width:900px) and (orientation:portrait) {
+  .dock-heading, .dock-footer { display:none; }
+  .build-dock { height:74px; padding:6px; bottom:56px; }
+  .build-list { padding-top:0; height:100%; }
+  #locBar { bottom:136px; } .visiting #locBar { bottom:190px; }
+  #goalCard .goal-job, #goalCard .progress-track { display:none; }
+  #goalCard { padding:9px 11px; } #sideBtns { top:196px; }
+}
+
+</style>
+  <!-- Official Poki SDK. The game remains playable if the SDK is unavailable during local development. -->
+  <script src="https://game-cdn.poki.com/scripts/v2/poki-sdk.js"></script>
+</head>
+<body>
+  <main id="gameRoot" aria-label="Volt Valley EV Charging Tycoon game">
+    <canvas id="world" width="1280" height="720" aria-label="EV charging station game world"></canvas>
+
+    <header class="topbar">
+      <div class="brand-lockup">
+        <div class="brand-mark"><span>ϟ</span></div>
+        <div>
+          <div class="brand-name">VOLT VALLEY</div>
+          <div class="brand-sub">EV CHARGING TYCOON</div>
+        </div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-pill cash-pill"><span class="stat-icon">◈</span><span><small>CASH</small><strong id="cashValue">$850</strong></span></div>
+        <div class="stat-pill"><span class="stat-icon">↗</span><span><small>INCOME / MIN</small><strong id="incomeValue">$0</strong></span></div>
+        <div class="stat-pill"><span class="stat-icon">★</span><span><small>REPUTATION</small><strong id="repValue">72%</strong></span></div>
+        <div class="level-pill"><span>LEVEL</span><strong id="levelValue">01</strong></div>
+      </div>
+      <button id="cityButton" class="utility-button" type="button">⌖ CITY MAP</button>
+      <button id="chartsButton" class="utility-button" type="button">▥ ANALYTICS</button>
+      <button id="pauseButton" class="icon-button" aria-label="Pause game" title="Pause (Esc)">Ⅱ</button>
+    </header>
+
+    <section class="mission-card panel-glass" aria-live="polite">
+      <div class="mission-top"><span class="eyebrow">YOUR NEXT MILESTONE</span><span id="milestoneCount" class="tiny-count">0 / 4</span></div>
+      <h1 id="milestoneTitle">Welcome to Volt Valley</h1>
+      <p id="milestoneText">Serve your first drivers and grow your little charging stop.</p>
+      <div class="progress-track"><span id="milestoneProgress"></span></div>
+      <div class="milestone-reward"><span>LEVEL REWARD</span><strong id="milestoneReward">+$350</strong></div>
+    </section>
+
+    <div class="station-label"><span class="live-dot"></span><span id="stationName">VALLEY ROAD · STATION 01</span><span class="weather-tag" id="weatherTag">☀ CLEAR</span></div>
+
+    <div class="challenge-banner" id="challengeBanner" hidden aria-live="polite">
+      <div class="challenge-icon" id="challengeIcon">⚡</div>
+      <div class="challenge-copy"><strong id="challengeTitle">Grid overload!</strong><span id="challengeText">Power demand is spiking.</span></div>
+      <button id="challengeAction" class="challenge-action">FIX IT · $100</button>
+      <button id="challengeDismiss" class="challenge-dismiss" aria-label="Dismiss challenge">×</button>
+    </div>
+
+    <aside class="build-dock panel-glass" aria-label="Station upgrades">
+      <div class="dock-heading"><div><span class="eyebrow">GROW YOUR HUB</span><h2>Build & upgrade</h2></div><span class="bolt-badge">ϟ</span></div>
+      <div class="build-list" id="buildList">
+        <button class="build-card" data-upgrade="charger"><span class="build-art charger-art">⚡</span><span class="build-copy"><strong>Extra charger</strong><small>More parking & income</small></span><span class="build-price">$250</span></button>
+        <button class="build-card" data-upgrade="fast"><span class="build-art fast-art">↯</span><span class="build-copy"><strong>Ultra-fast unit</strong><small>Premium charge rates</small></span><span class="build-price">$480</span></button>
+        <button class="build-card" data-upgrade="solar"><span class="build-art solar-art">☼</span><span class="build-copy"><strong>Solar canopy</strong><small>Lower power costs</small></span><span class="build-price">$360</span></button>
+        <button class="build-card" data-upgrade="battery"><span class="build-art battery-art">▰</span><span class="build-copy"><strong>Backup battery</strong><small>Survive grid failures</small></span><span class="build-price">$520</span></button>
+        <button class="build-card" data-upgrade="cafe"><span class="build-art cafe-art">☕</span><span class="build-copy"><strong>Green café</strong><small>Extra spend per visit</small></span><span class="build-price">$420</span></button>
+        <button class="build-card" data-upgrade="mechanic"><span class="build-art mechanic-art">🔧</span><span class="build-copy"><strong>Service crew</strong><small>Auto-fix broken units</small></span><span class="build-price">$600</span></button>
+      </div>
+      <div class="dock-footer"><span class="crew-dot"></span><span id="dockHint">Tap an upgrade to expand</span></div>
+    </aside>
+
+    <div class="world-hint" id="worldHint"><span class="hint-key">TAP</span> Build your first extra charger to serve more drivers</div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <div class="level-overlay" id="levelOverlay" hidden>
+      <div class="overlay-card panel-glass">
+        <div class="win-icon">✦</div>
+        <div class="eyebrow">MILESTONE COMPLETE</div>
+        <h2 id="levelOverlayTitle">Highway hub unlocked!</h2>
+        <p id="levelOverlayText">Your reputation is growing. A new stretch of land is ready.</p>
+        <div class="reward-chip" id="levelOverlayReward">+$350 BONUS</div>
+        <button id="continueButton" class="primary-button">EXPAND THE NETWORK <span>→</span></button>
+        <button id="adDouble" class="ad-btn" data-ad="lvl" hidden>🎬 WATCH AD</button>
+      </div>
+    </div>
+
+    <div class="pause-overlay" id="pauseOverlay" hidden>
+      <div class="overlay-card panel-glass pause-card">
+        <div class="pause-symbol">Ⅱ</div>
+        <div class="eyebrow">TAKE A BREATHER</div>
+        <h2>Station paused</h2>
+        <p>Your chargers are waiting. The road can wait too.</p>
+        <button id="resumeButton" class="primary-button">BACK TO THE STATION <span>→</span></button>
+        <button id="resetButton" class="text-button">Restart save</button>
+      </div>
+    </div>
+
+    <section id="cityOverlay" class="management-overlay" hidden aria-label="City map">
+      <div class="management-window panel-glass">
+        <div class="management-head"><div><span class="eyebrow">REAL ESTATE PORTFOLIO</span><h2>Hyper City map</h2><p>Choose a district plot. Compare its price, daily footfall and projected earnings.</p></div><button class="close-management" data-close="cityOverlay" aria-label="Close">×</button></div>
+        <div class="city-layout"><div id="cityGrid" class="city-grid"></div><aside id="plotDetails" class="plot-details"><span class="eyebrow">SELECT A PLOT</span><h3>Explore the city</h3><p>Tap any available plot to inspect the investment.</p></aside></div>
+        <div class="management-foot"><span>Owned locations generate income over time. Hire a worker at each station to maintain equipment.</span><button id="collectButton" class="primary-button compact-button">COLLECT EARNINGS <b id="collectValue">$0</b></button></div>
+      </div>
+    </section>
+    <section id="analyticsOverlay" class="management-overlay" hidden aria-label="Business analytics">
+      <div class="management-window panel-glass analytics-window">
+        <div class="management-head"><div><span class="eyebrow">BUSINESS INTELLIGENCE</span><h2>Station analytics</h2><p>Track your charging network's financial performance.</p></div><button class="close-management" data-close="analyticsOverlay" aria-label="Close">×</button></div>
+        <div class="analytics-kpis"><div><small>TOTAL SERVED</small><strong id="chartServed">0</strong></div><div><small>NETWORK VALUE</small><strong id="chartValue">$0</strong></div><div><small>UNCOLLECTED</small><strong id="chartPending">$0</strong></div><div><small>ACTIVE WORKERS</small><strong id="chartWorkers">0</strong></div></div>
+        <div class="chart-card"><div class="chart-title"><b>Revenue history</b><span>Recent collection cycles</span></div><canvas id="revenueChart" width="900" height="280"></canvas></div>
+        <div id="stationRoster" class="station-roster"></div>
+      </div>
+    </section>
+
+    <div id="sideBtns"><button id="giftBtn" data-nav="daily" aria-label="Daily reward">🎁</button><button id="boostBtn" data-ad="boost" aria-label="Watch ad for double income">⚡ x2</button><button id="saveBtn" aria-label="Save game">💾</button></div>
+    <div id="locBar" aria-label="Locations"></div>
+    <div id="locPanel" class="panel-glass" hidden></div>
+    <section id="goalCard" class="mission-card panel-glass" aria-live="polite"></section>
+    <div id="adSheet" class="management-overlay" hidden><div class="ad-card panel-glass"><h3 id="adTitle"></h3><p id="adText"></p><button id="adNo" class="primary-button">NO THANKS, KEEP PLAYING</button><button id="adYes" class="ad-btn">🎬 WATCH AD FOR REWARD</button></div></div>
+    <section id="hubOverlay" class="management-overlay" hidden><div class="management-window panel-glass"><div class="management-head"><div><span class="eyebrow" id="hubEye"></span><h2 id="hubTitle"></h2><p id="hubSub"></p></div><button class="close-management" id="hubClose" aria-label="Close">×</button></div><div class="hub-tabs"><button data-nav="map">🗺 City map</button><button data-nav="jobs">💼 Jobs &amp; bosses</button><button data-nav="bank">🏦 Bank</button><button data-nav="world">🌍 World</button><button data-nav="daily">🎁 Daily</button></div><div id="hubBody"></div></div></section>
+    <footer class="bottom-hud">
+      <div class="traffic-chip"><span class="traffic-dot"></span><span><b id="queueValue">0</b> drivers waiting</span></div>
+      <div class="capacity-chip"><span>CHARGING</span><strong id="capacityValue">0 / 2</strong></div>
+      <div class="eco-chip"><span>🌱</span><span><b id="ecoValue">0</b> kg CO₂ saved</span></div>
+      <nav id="nav" aria-label="Business menu"><button data-nav="map"><b>🗺</b>MAP</button><button data-nav="jobs"><b>💼</b>JOBS<i id="jobDot" hidden></i></button><button data-nav="bank"><b>🏦</b>BANK<i id="bankDot" hidden></i></button></nav>
+      <div class="controls-note" id="controlsNote">CLICK TO BUILD · ESC TO PAUSE</div>
+    </footer>
+  </main>
+<script>
+(() => {
+  'use strict';
+
+  const $ = (id) => document.getElementById(id);
+  const canvas = $('world');
+  const ctx = canvas.getContext('2d', { alpha: false });
+  const root = $('gameRoot');
+
+  const PRICES = {
+    charger: 250,
+    fast: 480,
+    solar: 360,
+    battery: 520,
+    cafe: 420,
+    mechanic: 600
+  };
+  const ONE_TIME_UPGRADES = new Set(['battery', 'mechanic']);
+
+  const UPGRADE_INFO = {
+    charger: { name: 'Extra charger', short: 'Extra charging bay' },
+    fast: { name: 'Ultra-fast unit', short: 'Ultra-fast charging' },
+    solar: { name: 'Solar canopy', short: 'Solar-powered canopy' },
+    battery: { name: 'Backup battery', short: 'Grid backup battery' },
+    cafe: { name: 'Green café', short: 'Green café' },
+    mechanic: { name: 'Service crew', short: 'Service crew' }
+  };
+
+  const LEVELS = [
+    { title: 'Welcome to Volt Valley', text: 'Serve 4 drivers and build one extra charger.', goal: 4, reward: 350, needs: (s) => s.upgrades.charger >= 1, req: 'Build 1 extra charger' },
+    { title: 'Highway hub unlocked', text: 'Serve 12 drivers and add a solar canopy.', goal: 12, reward: 650, needs: (s) => s.upgrades.solar >= 1, req: 'Install a solar canopy' },
+    { title: 'City charging plaza', text: 'Serve 22 drivers. Add fast charging and a café.', goal: 22, reward: 1100, needs: (s) => s.upgrades.fast >= 1 && s.upgrades.cafe >= 1, req: 'Build fast charging + café' },
+    { title: 'The green superhub', text: 'Serve 36 drivers and secure your power supply.', goal: 36, reward: 1800, needs: (s) => s.upgrades.battery >= 1 && s.upgrades.mechanic >= 1, req: 'Add battery + service crew' },
+    { title: 'National network', text: 'Keep expanding your clean-energy empire.', goal: 54, reward: 2800, needs: (s) => s.upgrades.charger >= 3, req: 'Own 3 extra chargers' },
+    { title: 'Global charge leader', text: 'Serve 75 drivers and keep your reputation high.', goal: 75, reward: 4200, needs: (s) => s.reputation >= 80, req: 'Reach 80% reputation' }
+  ];
+
+  const state = {
+    cash: 850,
+    level: 1,
+    reputation: 72,
+    totalServed: 0,
+    co2Saved: 0,
+    upgrades: { charger: 0, fast: 0, solar: 0, battery: 0, cafe: 0, mechanic: 0 },
+    cars: [],
+    waiting: 0,
+    spawnTimer: 2.2,
+    elapsed: 0,
+    challengeTimer: 22,
+    challenge: null,
+    challengeCooldown: 0,
+    challengePenaltyTimer: 0,
+    paused: false,
+    resuming: false,
+    levelComplete: false,
+    started: false,
+    sdkLoaded: false,
+    sdkPlaying: false,
+    savedGame: false,
+    toastTimer: 0,
+    weather: 'CLEAR',
+    lastSave: 0,
+    introHint: true,
+    gameSpeed: 1,
+    properties: {},
+    propertyPayoutTimer: 30,
+    pendingEarnings: 0,
+    revenueHistory: [],
+    mainWorker: false,
+    selectedPlot: "mall"
+  };
+
+  let viewW = window.innerWidth;
+  let viewH = window.innerHeight;
+  let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  let lastFrame = 0;
+  let toastText = '';
+  let toastColor = '#e9fff2';
+  let cloudShift = 0;
+  let gameLoadedSent = false;
+  let pointerDown = false;
+  let touchLike = false;
+
+  const safeSDK = (method, ...args) => {
+    try {
+      if (window.PokiSDK && typeof window.PokiSDK[method] === 'function') {
+        return window.PokiSDK[method](...args);
+      }
+    } catch (_) { /* SDK failures must never block the game. */ }
+    return undefined;
+  };
+
+  function startGameplay() {
+    if (state.sdkPlaying) return;
+    state.sdkPlaying = true;
+    safeSDK('gameplayStart');
+  }
+
+  function stopGameplay() {
+    if (!state.sdkPlaying) return;
+    state.sdkPlaying = false;
+    safeSDK('gameplayStop');
+  }
+
+  function markGameLoaded() {
+    if (gameLoadedSent) return;
+    gameLoadedSent = true;
+    safeSDK('gameLoadingFinished');
+  }
+
+  function startGameFromInput() {
+    if (state.started) return;
+    state.started = true;
+    state.introHint = false;
+    startGameplay();
+    updateUI();
+    showToast('Your first drivers are on the way!', '#d8ff8b');
+    saveGame();
+  }
+
+  const REPEAT = new Set(['charger','fast','solar','cafe']);
+  function priceOf(key) { const n = state.upgrades[key] || 0; return Math.round(PRICES[key] * (REPEAT.has(key) ? Math.pow(1.3, n) : 1) / 5) * 5; }
+
+  function getCapacity() {
+    return Math.min(7, 2 + state.upgrades.charger + state.upgrades.fast);
+  }
+
+  function getActiveCars() {
+    return state.cars.filter((car) => !car.leaving).length;
+  }
+
+  function getSessionLength() {
+    const speed = Math.max(0.58, 1 - state.upgrades.fast * 0.12);
+    const reputationBonus = Math.max(0, state.reputation - 70) * 0.002;
+    return 15.5 * speed * (1 - reputationBonus);
+  }
+
+  function getCustomerValue(car) {
+    let value = car.premium ? 84 : 58;
+    value += state.upgrades.cafe * 12;
+    value += state.upgrades.solar * 8;
+    if (state.upgrades.fast > 0 && car.premium) value += 16;
+    return Math.round(value * (0.88 + state.reputation / 600) * (window.VVX ? VVX.fareMult() : 1));
+  }
+
+  function getIncomePerMinute() {
+    const avgValue = 58 + (state.upgrades.cafe ? 18 : 0) + (state.upgrades.fast ? 8 : 0);
+    return Math.round((getCapacity() * avgValue * 60) / getSessionLength() + getPropertyIncome() * 2);
+  }
+
+  function getLevelData() {
+    if (state.level <= LEVELS.length) return LEVELS[state.level - 1];
+    // Endless: every level after the scripted ones is generated and gets harder.
+    const n = state.level - LEVELS.length;
+    const want = Math.min(60, 3 + n * 2);
+    return { title: `Network era ${n}`, text: `Grow across cities. Serve ${75 + n * 35} drivers in total.`, goal: 75 + n * 35, reward: Math.round(4200 * Math.pow(1.22, n)),
+      needs: () => !window.VVX || VVX.locTotal() >= want, req: `Own ${want} locations across all cities` };
+  }
+
+  function saveGame() {
+    const snapshot = {
+      cash: Math.floor(state.cash),
+      level: state.level,
+      reputation: state.reputation,
+      totalServed: state.totalServed,
+      co2Saved: state.co2Saved,
+      levelComplete: state.levelComplete,
+      upgrades: state.upgrades,
+      properties: state.properties,
+      pendingEarnings: state.pendingEarnings,
+      revenueHistory: state.revenueHistory.slice(-12),
+      mainWorker: state.mainWorker
+    };
+    try {
+      localStorage.setItem('voltValleySaveV1', JSON.stringify(snapshot));
+      state.savedGame = true;
+    } catch (_) {
+      state.savedGame = false;
+    }
+  }
+
+  function loadGame() {
+    try {
+      const raw = localStorage.getItem('voltValleySaveV1');
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      if (!data || typeof data !== 'object') return;
+      state.cash = clampNumber(data.cash, 0, 99999999, 850);
+      state.level = Math.round(clampNumber(data.level, 1, 999, 1));
+      state.reputation = Math.round(clampNumber(data.reputation, 0, 100, 72));
+      state.totalServed = Math.round(clampNumber(data.totalServed, 0, 999999, 0));
+      state.co2Saved = Math.round(clampNumber(data.co2Saved, 0, 9999999, 0));
+      state.levelComplete = data.levelComplete === true;
+      if (state.totalServed > 0) state.introHint = false;
+      if (data.upgrades && typeof data.upgrades === 'object') {
+        for (const key of Object.keys(state.upgrades)) {
+          state.upgrades[key] = Math.round(clampNumber(data.upgrades[key], 0, 50, 0));
+        }
+      }
+      if (data.properties && typeof data.properties === 'object') state.properties = data.properties;
+      state.pendingEarnings = clampNumber(data.pendingEarnings, 0, 99999999, 0);
+      state.revenueHistory = Array.isArray(data.revenueHistory) ? data.revenueHistory.slice(-12).map(v => clampNumber(v,0,9999999,0)) : [];
+      state.mainWorker = data.mainWorker === true;
+      state.savedGame = true;
+    } catch (_) {
+      state.savedGame = false;
+    }
+  }
+
+  function clampNumber(value, min, max, fallback) {
+    const n = Number(value);
+    return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
+  }
+
+  function showToast(message, color = '#e9fff2') {
+    toastText = message;
+    toastColor = color;
+    state.toastTimer = 2.1;
+    const el = $('toast');
+    el.textContent = message;
+    el.style.color = color;
+    el.classList.add('show');
+  }
+
+  function hideToast() {
+    $('toast').classList.remove('show');
+  }
+
+  function formatMoney(value) {
+    const n = Math.floor(value);
+    if (n >= 1000000) return '$' + (n / 1000000).toFixed(1) + 'm';
+    if (n >= 10000) return '$' + (n / 1000).toFixed(1) + 'k';
+    return '$' + n.toLocaleString('en-US');
+  }
+
+  function addCar() {
+    const capacity = getCapacity();
+    if (getActiveCars() >= capacity) {
+      state.waiting = Math.min(8, state.waiting + 1);
+      if (state.waiting >= 3) state.reputation = Math.max(25, state.reputation - 0.25);
+      return;
+    }
+    const occupiedSlots = new Set(state.cars.filter((entry) => !entry.leaving).map((entry) => entry.slot));
+    let nextSlot = 0;
+    while (occupiedSlots.has(nextSlot)) nextSlot += 1;
+    const car = {
+      id: Math.random().toString(36).slice(2),
+      premium: Math.random() < (state.upgrades.fast ? 0.48 : 0.22),
+      color: ['#ec6a57', '#68b9e8', '#e4c36e', '#d99cc6', '#dce6e2', '#8ca5a0'][Math.floor(Math.random() * 6)],
+      progress: 0,
+      duration: getSessionLength() * (0.84 + Math.random() * 0.32),
+      arrival: 0,
+      leaving: false,
+      slot: nextSlot
+    };
+    state.cars.push(car);
+  }
+
+  function completeCar(car) {
+    const reward = getCustomerValue(car);
+    state.cash += reward;
+    state.totalServed += 1;
+    state.co2Saved += 24;
+    state.reputation = Math.min(100, state.reputation + 0.65);
+    car.leaving = true;
+    car.leaveTimer = 1.3;
+    showToast(`+$${reward} · driver charged`, '#d7ff8e');
+    if (state.waiting > 0) {
+      state.waiting -= 1;
+      window.setTimeout(() => {
+        if (!state.paused && !state.levelComplete && state.cars.filter((c) => !c.leaving).length < getCapacity()) addCar();
+      }, 350);
+    }
+    checkMilestone();
+    saveGame();
+  }
+
+  function checkMilestone() {
+    const mission = getLevelData();
+    if (state.totalServed >= mission.goal && mission.needs(state) && !state.levelComplete) {
+      state.levelComplete = true;
+      stopGameplay();
+      state.cash += mission.reward;
+      $('levelOverlayTitle').textContent = state.level === 1 ? 'Your first hub is thriving!' : mission.title;
+      $('levelOverlayText').textContent = `You served ${state.totalServed} drivers and earned the road's trust. A bigger network is ready.`;
+      $('levelOverlayReward').textContent = `+$${mission.reward.toLocaleString('en-US')} BONUS`;
+      $('levelOverlay').hidden = false;
+      updateUI();
+      showToast('Milestone complete!', '#d7ff8e');
+      saveGame();
+    }
+  }
+
+  function nextLevel() {
+    $('levelOverlay').hidden = true;
+    state.level += 1;
+    state.levelComplete = false;
+    state.reputation = Math.min(100, state.reputation + 4);
+    state.challengeTimer = 14;
+    state.started = true;
+    $('stationName').textContent = getStationName();
+    showToast(`Area expanded · ${getRegionName()}`, '#d7ff8e');
+    startGameplay();
+    saveGame();
+    updateUI();
+  }
+
+  function getRegionName() {
+    if (window.VVX && VVX.cityName) return VVX.cityName().toUpperCase();
+    const names = ['VALLEY ROAD', 'SUNRISE HIGHWAY', 'CITY GREENWAY', 'ECO MEGAPARK', 'COASTAL NETWORK', 'NATIONAL GRID'];
+    return names[Math.min(state.level - 1, names.length - 1)];
+  }
+
+  function getStationName() {
+    return `${getRegionName()} · STATION ${String(state.level).padStart(2, '0')}`;
+  }
+
+  function buyUpgrade(key) {
+    startGameFromInput();
+    if (state.paused || state.levelComplete || state.challenge) return;
+    const price = priceOf(key);
+    if (!price || !Object.prototype.hasOwnProperty.call(state.upgrades, key)) return;
+    if (ONE_TIME_UPGRADES.has(key) && state.upgrades[key] >= 1) {
+      showToast(`${UPGRADE_INFO[key].name} already installed`, '#b6d5c8');
+      return;
+    }
+    if ((key === 'charger' || key === 'fast') && getCapacity() >= 7) {
+      showToast('All charging bays are full', '#b6d5c8');
+      return;
+    }
+    if (state.cash < price) {
+      showToast(`Need ${formatMoney(price - state.cash)} more`, '#ffd48a');
+      return;
+    }
+    state.cash -= price;
+    state.upgrades[key] += 1;
+    if (key === 'charger') showToast('New charging bay built!', '#d7ff8e');
+    else if (key === 'fast') showToast('Ultra-fast charging online!', '#9be7ff');
+    else if (key === 'solar') showToast('Solar power is flowing!', '#ffe49b');
+    else if (key === 'battery') showToast('Backup power secured!', '#9be7ff');
+    else if (key === 'cafe') showToast('The Green Café is open!', '#ffd2a1');
+    else if (key === 'mechanic') showToast('Your service crew is ready!', '#d8d0ff');
+    updateUI();
+    checkMilestone();
+    saveGame();
+  }
+
+  const PROPERTY_SITES = {
+    mall: { name: 'Shopping mall', buy: 4200, deposit: 520, rent: 95, income: 185, footfall: 'Very high footfall', icon: '🏬' },
+    office: { name: 'Business district', buy: 3100, deposit: 420, rent: 72, income: 142, footfall: 'Weekday commuters', icon: '🏙' },
+    homes: { name: 'Residential avenue', buy: 2300, deposit: 300, rent: 48, income: 105, footfall: 'Daily local drivers', icon: '🏡' }
+  };
+
+  function investProperty(key, mode) {
+    startGameFromInput();
+    if (state.paused || state.levelComplete || state.challenge) return;
+    const site = PROPERTY_SITES[key];
+    if (!site || state.properties[key]) { showToast('You already operate at this location.', '#b6d5c8'); return; }
+    const cost = mode === 'buy' ? site.buy : site.deposit;
+    if (state.cash < cost) { showToast(`Need ${formatMoney(cost - state.cash)} more`, '#ffd48a'); return; }
+    state.cash -= cost;
+    state.properties[key] = { mode, days: 0 };
+    showToast(mode === 'buy' ? `${site.name} plot purchased!` : `${site.name} lease signed!`, '#d7ff8e');
+    updateUI(); saveGame();
+  }
+
+  function getPropertyIncome() {
+    return Object.entries(state.properties).reduce((sum, [key, property]) => {
+      const site = PROPERTY_SITES[key];
+      if (!site) return sum;
+      return sum + (site.income - (property.mode === 'rent' ? site.rent : 0));
+    }, 0);
+  }
+
+  const CHALLENGES = [
+    { type: 'grid', icon: '⚡', title: 'Grid overload!', text: 'A power spike is slowing every charger.', action: 'STABILIZE · $110', cost: 110, fix: 'Grid stabilized. Back to full power.' },
+    { type: 'fault', icon: '🔧', title: 'Charger fault!', text: 'One charging unit has stopped responding.', action: 'REPAIR · $90', cost: 90, fix: 'Charger repaired. Customers are moving again.' },
+    { type: 'heat', icon: '☀', title: 'Heatwave alert!', text: 'Cooling demand is pushing energy costs up.', action: 'COOL HUB · $80', cost: 80, fix: 'Cooling system online. Crisis avoided.' },
+    { type: 'rush', icon: '🚗', title: 'Rush-hour rush!', text: 'A convoy of EVs is pulling in at once.', action: 'OPEN FAST LANE · $95', cost: 95, fix: 'Fast lane opened. Queue moving smoothly.' }
+  ];
+
+  function createChallenge() {
+    if (state.challenge || state.paused || state.levelComplete || !state.started) return;
+    const available = CHALLENGES.filter((item) => {
+      if (item.type === 'grid' && state.upgrades.battery > 0) return false;
+      if (item.type === 'fault' && state.upgrades.mechanic > 0) return false;
+      if (item.type === 'heat' && state.upgrades.solar > 0) return false;
+      return true;
+    });
+    const item = available[Math.floor(Math.random() * available.length)] || CHALLENGES[3];
+    if (item.type === 'rush' && state.upgrades.fast > 0) {
+      state.waiting = Math.max(0, state.waiting - 2);
+      state.reputation = Math.min(100, state.reputation + 1);
+      state.challengeCooldown = 22;
+      showToast('Fast lane opened automatically. Queue cleared!', '#9be7ff');
+      return;
+    }
+    state.challenge = { ...item, time: 13.5 };
+    state.challengePenaltyTimer = 13.5;
+    $('challengeIcon').textContent = item.icon;
+    $('challengeTitle').textContent = item.title;
+    $('challengeText').textContent = item.text;
+    $('challengeAction').textContent = item.action;
+    $('challengeBanner').hidden = false;
+    showToast('A station issue needs your attention!', '#ffd48a');
+  }
+
+  function solveChallenge() {
+    startGameFromInput();
+    if (!state.challenge || state.paused || state.levelComplete) return;
+    const challenge = state.challenge;
+    if (state.cash < challenge.cost) {
+      showToast(`Need ${formatMoney(challenge.cost - state.cash)} more to fix it`, '#ffd48a');
+      return;
+    }
+    state.cash -= challenge.cost;
+    if (challenge.type === 'rush') {
+      state.waiting = Math.max(0, state.waiting - 2);
+      state.reputation = Math.min(100, state.reputation + 1.5);
+    } else if (challenge.type === 'fault') {
+      const active = state.cars.find((car) => !car.leaving);
+      if (active) active.duration = Math.max(5, active.duration - 4);
+    }
+    showToast(challenge.fix, '#d7ff8e');
+    state.challenge = null;
+    state.challengeCooldown = 22;
+    $('challengeBanner').hidden = true;
+    updateUI();
+    saveGame();
+  }
+
+  function failChallenge() {
+    if (!state.challenge) return;
+    state.cash = Math.max(0, state.cash - 65);
+    state.reputation = Math.max(20, state.reputation - 7);
+    if (state.challenge.type === 'rush') state.waiting = Math.min(8, state.waiting + 2);
+    state.challenge = null;
+    $('challengeBanner').hidden = true;
+    showToast('Service slowed · reputation -7', '#ffb38f');
+    state.challengeCooldown = 22;
+    updateUI();
+    saveGame();
+  }
+
+  function dismissChallenge() {
+    if (!state.challenge) return;
+    state.challenge.time = Math.min(state.challenge.time, 4.5);
+    showToast('Issue will be unresolved soon', '#ffd48a');
+  }
+
+  function togglePause() {
+    if (state.levelComplete) return;
+    startGameFromInput();
+    if (!state.paused) {
+      state.paused = true;
+      stopGameplay();
+      $('pauseOverlay').hidden = false;
+      saveGame();
+    }
+  }
+
+  async function resumeGame() {
+    if (!state.paused || state.resuming) return;
+    state.resuming = true;
+    $('pauseOverlay').hidden = true;
+    const sdk = window.PokiSDK;
+    if (sdk && typeof sdk.commercialBreak === 'function') {
+      try { await sdk.commercialBreak(); }
+      catch (_) { /* Continue even when an ad cannot be shown. */ }
+    }
+    state.paused = false;
+    state.resuming = false;
+    startGameplay();
+    lastFrame = performance.now();
+    updateUI();
+  }
+
+  function resetSave() {
+    try { localStorage.removeItem('voltValleySaveV1'); } catch (_) { /* Private browsing may block storage. */ }
+    state.cash = 850;
+    state.level = 1;
+    state.reputation = 72;
+    state.totalServed = 0;
+    state.co2Saved = 0;
+    state.upgrades = { charger: 0, fast: 0, solar: 0, battery: 0, cafe: 0, mechanic: 0 };
+    state.properties = {};
+    state.propertyPayoutTimer = 30;
+    state.pendingEarnings = 0; state.revenueHistory = []; state.mainWorker = false;
+    if (window.VVX) VVX.reset();
+    state.cars = [];
+    state.waiting = 0;
+    state.challenge = null;
+    state.challengeTimer = 22;
+    state.started = false;
+    state.paused = false;
+    state.resuming = false;
+    state.levelComplete = false;
+    state.introHint = true;
+    state.spawnTimer = 2.2;
+    $('pauseOverlay').hidden = true;
+    $('levelOverlay').hidden = true;
+    $('challengeBanner').hidden = true;
+    stopGameplay();
+    hideToast();
+    showToast('Fresh start. Build your first charging bay!', '#d7ff8e');
+    updateUI();
+    saveGame();
+  }
+
+  const CITY_PLOTS = [
+    { id:'mall', name:'Grand Mall District', type:'mall', icon:'🏬', zone:'Retail core', footfall:920, projected:185, price:4200, rent:520 },
+    { id:'office', name:'Central Business Park', type:'office', icon:'🏙️', zone:'Business district', footfall:680, projected:142, price:3100, rent:420 },
+    { id:'homes', name:'Greenview Residences', type:'homes', icon:'🏡', zone:'Residential', footfall:430, projected:105, price:2300, rent:300 },
+    { id:'airport', name:'Airport Link', icon:'✈️', zone:'Transport hub', footfall:1100, projected:240, price:6800, rent:780, locked:true },
+    { id:'stadium', name:'Metro Stadium', icon:'🏟️', zone:'Entertainment', footfall:860, projected:210, price:5900, rent:690, locked:true },
+    { id:'hotel', name:'Skyline Hotel Row', icon:'🏨', zone:'Hospitality', footfall:590, projected:155, price:3900, rent:460, locked:true },
+    { id:'university', name:'University Quarter', icon:'🎓', zone:'Education', footfall:510, projected:128, price:3400, rent:390, locked:true },
+    { id:'station', name:'Metro Station Square', icon:'🚉', zone:'Transit', footfall:780, projected:195, price:5100, rent:610, locked:true },
+    { id:'waterfront', name:'Waterfront Promenade', icon:'🌆', zone:'Leisure', footfall:720, projected:178, price:4700, rent:550, locked:true }
+  ];
+
+  function selectPlot(id) {
+    state.selectedPlot = id;
+    renderCityMap();
+  }
+
+  function renderCityMap() {
+    const grid = $('cityGrid');
+    if (!grid) return;
+    grid.innerHTML = CITY_PLOTS.map(plot => {
+      const property = state.properties[plot.type || plot.id];
+      const owned = !!property;
+      const selected = state.selectedPlot === plot.id;
+      const cls = `plot-tile${selected?' selected':''}${owned?' owned':''}${plot.locked?' locked':''}`;
+      return `<button class="${cls}" data-plot="${plot.id}" type="button"><span class="plot-icon">${plot.icon}</span><span class="plot-name">${plot.name}</span><span class="plot-meta">${plot.zone} · ${owned?'⚡ STATION ACTIVE':plot.locked?'Unlock later':'Available'}</span></button>`;
+    }).join('');
+    grid.querySelectorAll('[data-plot]').forEach(btn => btn.addEventListener('click', () => selectPlot(btn.dataset.plot)));
+    renderPlotDetails();
+    $('collectValue').textContent = formatMoney(state.pendingEarnings);
+    $('collectButton').disabled = state.pendingEarnings <= 0;
+  }
+
+  function renderPlotDetails() {
+    const plot = CITY_PLOTS.find(p => p.id === state.selectedPlot) || CITY_PLOTS[0];
+    const detail = $('plotDetails');
+    const property = state.properties[plot.type || plot.id];
+    if (plot.locked) {
+      detail.innerHTML = `<span class="eyebrow">COMING SOON · CITY EXPANSION</span><h3>${plot.icon} ${plot.name}</h3><p>${plot.zone}. This district unlocks as your charging empire grows.</p><div class="plot-metrics"><div><small>EST. FOOTFALL / DAY</small><strong>${plot.footfall.toLocaleString()}</strong></div><div><small>PROJECTED / CYCLE</small><strong>${formatMoney(plot.projected)}</strong></div></div><p>Unlock more districts by increasing your company level.</p>`;
+      return;
+    }
+    const net = plot.projected - (property?.mode === 'rent' ? (plot.rent * .18) : 0);
+    detail.innerHTML = `<span class="eyebrow">${property?'ACTIVE LOCATION':'AVAILABLE INVESTMENT'}</span><h3>${plot.icon} ${plot.name}</h3><p>${plot.zone} · ${property ? (property.mode==='buy'?'You own this land.':'You are leasing this location.') : 'Place a charging station here to reach a new customer base.'}</p><div class="plot-metrics"><div><small>FOOTFALL / DAY</small><strong>${plot.footfall.toLocaleString()}</strong></div><div><small>PROJECTED / CYCLE</small><strong>${formatMoney(net)}</strong></div><div><small>BUY LAND</small><strong>${formatMoney(plot.price)}</strong></div><div><small>RENT DEPOSIT</small><strong>${formatMoney(plot.rent)}</strong></div></div>${property?`<p>Station status: operational. Worker: ${property.worker?'On duty':'Not hired'}.</p>`:`<div class="plot-actions"><button data-invest="rent">RENT LOCATION</button><button data-invest="buy">BUY PLOT</button></div>`}`;
+    detail.querySelectorAll('[data-invest]').forEach(btn => btn.addEventListener('click', () => investProperty(plot.type, btn.dataset.invest)));
+  }
+
+  function collectEarnings() {
+    if (state.pendingEarnings <= 0) { showToast('No earnings ready to collect yet.','#b6d5c8'); return; }
+    const amount = Math.floor(state.pendingEarnings);
+    state.cash += amount; state.pendingEarnings = 0;
+    state.revenueHistory.push(amount); state.revenueHistory = state.revenueHistory.slice(-12);
+    showToast(`${formatMoney(amount)} collected from your locations!`,'#d7ff8e');
+    updateUI(); renderCityMap(); renderAnalytics(); saveGame();
+  }
+
+  function hireWorker(key) {
+    const property = key === 'main' ? null : state.properties[key];
+    if (key !== 'main' && !property) return;
+    const hired = key === 'main' ? state.mainWorker : property.worker;
+    if (hired) return;
+    const cost = 260;
+    if (state.cash < cost) { showToast(`Need ${formatMoney(cost-state.cash)} to hire a technician.`,'#ffd48a'); return; }
+    state.cash -= cost;
+    if (key === 'main') state.mainWorker = true; else property.worker = true;
+    showToast('Technician hired. Station maintenance is covered!','#d7ff8e');
+    updateUI(); renderAnalytics(); renderCityMap(); saveGame();
+  }
+
+  function renderAnalytics() {
+    if (!$('revenueChart')) return;
+    $('chartServed').textContent = state.totalServed.toLocaleString();
+    $('chartValue').textContent = formatMoney(state.cash + state.pendingEarnings);
+    $('chartPending').textContent = formatMoney(state.pendingEarnings);
+    const workers = (state.mainWorker?1:0) + Object.values(state.properties).filter(p=>p.worker).length;
+    $('chartWorkers').textContent = String(workers);
+    const roster = [{key:'main',name:'Valley Road · Main Station',worker:state.mainWorker}, ...Object.entries(state.properties).map(([key,p])=>({key,name:PROPERTY_SITES[key]?.name||key,worker:!!p.worker}))];
+    $('stationRoster').innerHTML = roster.map(item => `<div class="station-card"><strong>⚡ ${item.name}</strong><small>${item.worker?'Technician on duty · automatic fault repair':'No technician assigned · repairs require manual action'}</small><button class="worker-button" data-worker="${item.key}" ${item.worker||state.cash<260?'disabled':''}>${item.worker?'WORKER HIRED':'HIRE WORKER · $260'}</button></div>`).join('');
+    $('stationRoster').querySelectorAll('[data-worker]').forEach(btn=>btn.addEventListener('click',()=>hireWorker(btn.dataset.worker)));
+    drawRevenueChart();
+  }
+
+  function drawRevenueChart() {
+    const c = $('revenueChart'); if (!c) return;
+    const g = c.getContext('2d'), w = c.width, h = c.height;
+    g.clearRect(0,0,w,h);
+    const vals = state.revenueHistory.length ? state.revenueHistory : [0,0,0,0,0,0];
+    const max = Math.max(100,...vals)*1.2;
+    g.strokeStyle='rgba(190,230,210,.13)'; g.lineWidth=1;
+    for(let i=1;i<=4;i++){const y=h*i/5;g.beginPath();g.moveTo(42,y);g.lineTo(w-12,y);g.stroke();}
+    g.fillStyle='#91aa9f';g.font='16px system-ui';
+    [0,.5,1].forEach(t=>g.fillText(formatMoney(max*(1-t)),3,18+t*(h-32)));
+    const pts=vals.map((v,i)=>({x:48+(w-72)*(vals.length===1?.5:i/(vals.length-1)),y:h-24-(v/max)*(h-48)}));
+    const grad=g.createLinearGradient(0,0,0,h);grad.addColorStop(0,'rgba(122,240,194,.35)');grad.addColorStop(1,'rgba(122,240,194,0)');
+    g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.lineTo(pts[pts.length-1].x,h-24);g.lineTo(pts[0].x,h-24);g.closePath();g.fillStyle=grad;g.fill();
+    g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.strokeStyle='#7af0c2';g.lineWidth=4;g.stroke();
+    pts.forEach(p=>{g.beginPath();g.arc(p.x,p.y,5,0,Math.PI*2);g.fillStyle='#d2f77b';g.fill();});
+  }
+
+  function updateUI() {
+    $('cashValue').textContent = formatMoney(state.cash);
+    $('incomeValue').textContent = formatMoney(getIncomePerMinute());
+    $('repValue').textContent = `${Math.round(state.reputation)}%`;
+    $('levelValue').textContent = String(state.level).padStart(2, '0');
+    $('queueValue').textContent = String(state.waiting);
+    $('capacityValue').textContent = `${getActiveCars()} / ${getCapacity()}`;
+    $('ecoValue').textContent = state.co2Saved.toLocaleString('en-US');
+    $('worldHint').hidden = !state.introHint;
+    $('stationName').textContent = getStationName();
+    const mission = getLevelData();
+    const hasUpgrade = mission.needs(state);
+    const progress = Math.min(100, (state.totalServed / mission.goal) * 100);
+    $('milestoneTitle').textContent = mission.title;
+    $('milestoneText').textContent = mission.text;
+    $('milestoneCount').textContent = `${Math.min(state.totalServed, mission.goal)} / ${mission.goal}`;
+    $('milestoneProgress').style.width = `${progress}%`;
+    $('milestoneReward').textContent = `+$${mission.reward.toLocaleString('en-US')}`;
+    $('dockHint').textContent = hasUpgrade ? 'Milestone upgrade complete' : mission.req;
+    document.querySelectorAll('[data-property]').forEach((button) => {
+      const key = button.dataset.property; const site = PROPERTY_SITES[key];
+      const owned = !!state.properties[key];
+      const mode = button.dataset.mode; const cost = mode === 'buy' ? site.buy : site.deposit;
+      button.disabled = owned || state.cash < cost || state.paused || state.levelComplete || !!state.challenge;
+      const detail = button.querySelector('.build-copy small');
+      if (detail) { const net = site.income - (mode === 'rent' ? site.rent : 0); detail.textContent = `${site.footfall} · +${formatMoney(net)} net / cycle`; }
+      button.querySelector('.build-price').textContent = owned ? (state.properties[key].mode === 'buy' ? 'OWNED' : 'LEASED') : `${mode === 'buy' ? 'BUY' : 'RENT'} ${formatMoney(cost)}`;
+    });
+    renderCityMap();
+    document.querySelectorAll('[data-upgrade]').forEach((button) => {
+      const key = button.dataset.upgrade;
+      const price = priceOf(key);
+      const owned = ONE_TIME_UPGRADES.has(key) && state.upgrades[key] >= 1;
+      const atCapacity = (key === 'charger' || key === 'fast') && getCapacity() >= 7;
+      const canBuy = state.cash >= price && !state.challenge && !state.paused && !state.levelComplete && !owned && !atCapacity;
+      button.disabled = !canBuy;
+      button.querySelector('.build-price').textContent = owned ? 'OWNED' : atCapacity ? 'FULL' : state.upgrades[key] > 0 ? `${formatMoney(price)} · x${state.upgrades[key]}` : formatMoney(price);
+    });
+  }
+
+  function update(dt) {
+    if (state.paused || state.levelComplete || !state.started) return;
+    state.elapsed += dt;
+    state.spawnTimer -= dt;
+    state.propertyPayoutTimer -= dt;
+    if (state.propertyPayoutTimer <= 0) {
+      let cycleTotal = 0;
+      for (const [key, property] of Object.entries(state.properties)) {
+        const site = PROPERTY_SITES[key]; if (!site) continue;
+        const net = site.income - (property.mode === 'rent' ? site.rent : 0);
+        state.pendingEarnings += net; cycleTotal += net;
+        property.days = (property.days || 0) + 1;
+      }
+      if (cycleTotal > 0) state.revenueHistory.push(cycleTotal);
+      state.revenueHistory = state.revenueHistory.slice(-12);
+      state.propertyPayoutTimer = 30; updateUI(); saveGame();
+    }
+    state.challengeCooldown = Math.max(0, state.challengeCooldown - dt);
+    cloudShift = (cloudShift + dt * 2.6) % 1400;
+
+    if (state.spawnTimer <= 0) {
+      addCar();
+      const tempo = Math.max(5.2, 8.8 - state.level * 0.35 - state.upgrades.charger * 0.25);
+      state.spawnTimer = tempo * (0.85 + Math.random() * 0.35);
+    }
+
+    for (const car of [...state.cars]) {
+      if (car.leaving) {
+        car.leaveTimer -= dt;
+        if (car.leaveTimer <= 0) state.cars = state.cars.filter((c) => c !== car);
+        continue;
+      }
+      if (car.arrival < 1) car.arrival = Math.min(1, car.arrival + dt * 1.5);
+      const isUnpowered = state.challenge && state.challenge.type === 'grid' && state.upgrades.battery === 0;
+      const isFault = state.challenge && state.challenge.type === 'fault' && state.upgrades.mechanic === 0;
+      const penalty = isUnpowered || isFault ? 0.3 : 1;
+      car.progress += (dt / car.duration) * penalty;
+      if (car.progress >= 1) completeCar(car);
+    }
+
+    if (!state.challenge) {
+      state.challengeTimer -= dt;
+      if (state.challengeCooldown <= 0 && state.challengeTimer <= 0) {
+        createChallenge();
+        state.challengeTimer = 35 + Math.random() * 18;
+      }
+    } else {
+      if (state.challenge.type === 'fault' && (state.mainWorker || Object.values(state.properties).some(p=>p.worker))) {
+        state.challenge.autoTimer = (state.challenge.autoTimer ?? 3) - dt;
+        if (state.challenge.autoTimer <= 0) { state.challenge = null; $('challengeBanner').hidden = true; state.challengeCooldown = 24; showToast('Your station technician repaired the charger!','#d7ff8e'); updateUI(); }
+      }
+      if (state.challenge) { state.challenge.time -= dt; if (state.challenge.time <= 0) failChallenge(); }
+    }
+
+    state.reputation = Math.max(20, Math.min(100, state.reputation - (state.waiting > 4 ? dt * 0.16 : 0)));
+    if (state.toastTimer > 0) {
+      state.toastTimer -= dt;
+      if (state.toastTimer <= 0) hideToast();
+    }
+    if (state.elapsed - state.lastSave > 10) {
+      state.lastSave = state.elapsed;
+      saveGame();
+    }
+  }
+
+  function roundedRect(c, x, y, w, h, r, fill, stroke) {
+    c.beginPath();
+    c.roundRect(x, y, w, h, r);
+    if (fill) { c.fillStyle = fill; c.fill(); }
+    if (stroke) { c.strokeStyle = stroke; c.stroke(); }
+  }
+
+  function polygon(c, points, fill, stroke) {
+    c.beginPath();
+    c.moveTo(points[0][0], points[0][1]);
+    for (let i = 1; i < points.length; i++) c.lineTo(points[i][0], points[i][1]);
+    c.closePath();
+    if (fill) { c.fillStyle = fill; c.fill(); }
+    if (stroke) { c.strokeStyle = stroke; c.stroke(); }
+  }
+
+  function drawTree(x, y, scale = 1, color = '#397b62') {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    ctx.fillStyle = '#604c3b';
+    ctx.fillRect(-3, -6, 6, 23);
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.arc(0, -17, 16, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(195,255,175,.18)';
+    ctx.beginPath(); ctx.arc(-6, -22, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawCar(x, y, scale, color, premium = false, angle = 0, alpha = 1) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.scale(scale, scale);
+    ctx.fillStyle = 'rgba(0,0,0,.22)';
+    ctx.beginPath(); ctx.ellipse(0, 15, 35, 10, 0, 0, Math.PI * 2); ctx.fill();
+    roundedRect(ctx, -34, -4, 68, 26, 10, color, 'rgba(7,20,22,.48)');
+    polygon(ctx, [[-23,-5],[-14,-19],[13,-19],[25,-5]], '#c5d9da', 'rgba(13,40,44,.35)');
+    polygon(ctx, [[-11,-16],[10,-16],[18,-5],[-18,-5]], '#345a61');
+    roundedRect(ctx, -26, 12, 13, 5, 2, '#18282d');
+    roundedRect(ctx, 14, 12, 13, 5, 2, '#18282d');
+    roundedRect(ctx, -31, 0, 5, 7, 2, '#f6e9ba');
+    roundedRect(ctx, 26, 0, 5, 7, 2, '#f6e9ba');
+    if (premium) {
+      roundedRect(ctx, -7, -3, 14, 7, 3, '#d3f68b');
+      ctx.fillStyle = '#29463c'; ctx.font = 'bold 7px system-ui'; ctx.textAlign = 'center'; ctx.fillText('EV+', 0, 3);
+    }
+    ctx.restore();
+  }
+
+  function drawCharger(x, y, scale = 1, fast = false, active = false) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    ctx.fillStyle = 'rgba(0,0,0,.2)';
+    ctx.beginPath(); ctx.ellipse(0, 10, 17, 6, 0, 0, Math.PI * 2); ctx.fill();
+    roundedRect(ctx, -10, -42, 20, 51, 5, fast ? '#294a58' : '#e9f1df', 'rgba(5,24,29,.35)');
+    roundedRect(ctx, -7, -37, 14, 16, 3, fast ? '#82e5f8' : '#163d3c');
+    ctx.fillStyle = fast ? '#12323a' : '#aaffcf';
+    ctx.font = 'bold 9px system-ui'; ctx.textAlign = 'center'; ctx.fillText(fast ? '⚡' : 'ϟ', 0, -25);
+    roundedRect(ctx, -5, -16, 10, 7, 2, active ? '#cbff70' : '#7db5a0');
+    ctx.strokeStyle = '#e6eee4'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(9, -12); ctx.bezierCurveTo(22, -10, 21, 3, 13, 3); ctx.stroke();
+    ctx.fillStyle = '#e9f1df'; ctx.beginPath(); ctx.arc(12, 3, 3, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawSolarCanopy(x, y, w, h) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(2,18,24,.22)';
+    ctx.beginPath(); ctx.ellipse(x, y + h + 16, w * .58, 12, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#b6d8c3'; ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.moveTo(x - w * .42, y + h); ctx.lineTo(x - w * .42, y + h + 16); ctx.moveTo(x + w * .42, y + h); ctx.lineTo(x + w * .42, y + h + 16); ctx.stroke();
+    polygon(ctx, [[x-w/2,y],[x+w/2,y-4],[x+w*.42,y+15],[x-w*.42,y+19]], '#355f68', '#99cab9');
+    ctx.strokeStyle = 'rgba(158,232,237,.6)'; ctx.lineWidth = 1;
+    for (let i = 1; i < 5; i++) { const px = x - w/2 + w*i/5; ctx.beginPath(); ctx.moveTo(px,y-1); ctx.lineTo(px+2,y+17); ctx.stroke(); }
+    ctx.restore();
+  }
+
+  function drawBuilding(x, y, scale = 1) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
+    ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(0, 62, 86, 17, 0, 0, Math.PI*2); ctx.fill();
+    polygon(ctx, [[-70,-25],[55,-25],[77,-12],[-48,-12]], '#7ba49a');
+    polygon(ctx, [[-70,-25],[-48,-12],[-48,53],[-70,40]], '#244c4a');
+    roundedRect(ctx, -49, -13, 105, 66, 7, '#e2e8d8', '#4a7771');
+    roundedRect(ctx, -39, 1, 32, 36, 4, '#8fd2cf');
+    roundedRect(ctx, 1, 1, 35, 36, 4, '#9cdbd0');
+    ctx.fillStyle = '#34544e'; ctx.fillRect(-49, 39, 105, 6);
+    polygon(ctx, [[-57,-30],[48,-30],[66,-19],[-40,-19]], '#1d4344');
+    roundedRect(ctx, -20, -23, 50, 11, 5, '#c8f17a');
+    ctx.fillStyle = '#22433c'; ctx.font = 'bold 7px system-ui'; ctx.textAlign = 'center'; ctx.fillText('VOLT CAFE', 5, -15);
+    if (state.upgrades.cafe > 0) {
+      roundedRect(ctx, 53, 15, 29, 38, 5, '#d7a879', '#6c6652');
+      roundedRect(ctx, 58, 20, 19, 14, 3, '#bce5d8');
+      ctx.fillStyle = '#f3d49a'; ctx.font = 'bold 6px system-ui'; ctx.fillText('CAFE', 68, 44);
+    }
+    ctx.restore();
+  }
+
+  function drawBackground(w, h) {
+    const sky = ctx.createLinearGradient(0, 0, 0, h * .72);
+    sky.addColorStop(0, '#8bc3c1'); sky.addColorStop(.55, '#d6dfba'); sky.addColorStop(1, '#8bad82');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+    const sunX = w * .72; const sunY = h * .18;
+    const glow = ctx.createRadialGradient(sunX, sunY, 5, sunX, sunY, Math.min(w,h)*.22);
+    glow.addColorStop(0, 'rgba(255,239,170,.52)'); glow.addColorStop(1, 'rgba(255,239,170,0)');
+    ctx.fillStyle = glow; ctx.fillRect(0,0,w,h*.55);
+    ctx.fillStyle = '#fff0b9'; ctx.beginPath(); ctx.arc(sunX,sunY,Math.min(w,h)*.035,0,Math.PI*2); ctx.fill();
+
+    // Far hills.
+    polygon(ctx, [[0,h*.44],[w*.09,h*.34],[w*.2,h*.39],[w*.34,h*.28],[w*.47,h*.38],[w*.61,h*.32],[w*.78,h*.41],[w*.91,h*.3],[w,h*.39],[w,h*.66],[0,h*.66]], '#789b76');
+    polygon(ctx, [[0,h*.5],[w*.13,h*.42],[w*.27,h*.47],[w*.42,h*.38],[w*.57,h*.48],[w*.73,h*.4],[w*.89,h*.47],[w,h*.43],[w,h*.72],[0,h*.72]], '#608c70');
+    // Slow clouds.
+    for (let i = 0; i < 5; i++) {
+      const cx = ((i * 260 + cloudShift * (i % 2 ? 1 : .55)) % (w + 180)) - 90;
+      const cy = h * (.13 + (i % 3) * .055);
+      ctx.fillStyle = 'rgba(255,255,240,.27)';
+      ctx.beginPath(); ctx.ellipse(cx,cy,34,10,0,0,Math.PI*2); ctx.ellipse(cx+18,cy-5,20,12,0,0,Math.PI*2); ctx.ellipse(cx-18,cy-3,18,8,0,0,Math.PI*2); ctx.fill();
+    }
+
+    ctx.fillStyle = '#60896b'; ctx.fillRect(0, h*.62, w, h*.38);
+    // Grass texture.
+    ctx.strokeStyle = 'rgba(211,241,174,.2)'; ctx.lineWidth = 1;
+    for (let i=0;i<60;i++) { const x=(i*97)%w; const y=h*.63 + ((i*31)%(h*.28)); ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+3,y-6); ctx.stroke(); }
+    // Road behind the station.
+    ctx.fillStyle = '#334b4e'; ctx.fillRect(0, h*.66, w, h*.14);
+    ctx.fillStyle = '#a9b8a2'; ctx.fillRect(0,h*.66,w,4);
+    ctx.fillStyle = 'rgba(245,239,195,.72)';
+    for(let x=0;x<w;x+=105) ctx.fillRect(x+14,h*.727,55,3);
+    // Foreground road apron.
+    polygon(ctx, [[w*.12,h*.73],[w*.91,h*.73],[w,h*.98],[0,h*.98]], '#7c8b79');
+    polygon(ctx, [[w*.17,h*.77],[w*.87,h*.77],[w*.96,h*.98],[w*.06,h*.98]], '#a4ac91');
+    ctx.strokeStyle = 'rgba(232,239,201,.55)'; ctx.lineWidth=2;
+    ctx.setLineDash([18,15]); ctx.beginPath(); ctx.moveTo(w*.1,h*.9); ctx.lineTo(w*.91,h*.9); ctx.stroke(); ctx.setLineDash([]);
+  }
+
+  // Small, animated remote depots make every acquired plot feel like a real place.
+  function drawWorker(x, y, scale, phase = 0, tint = '#f3c76d') {
+    const step = Math.sin(state.elapsed * 5 + phase) * 2.2 * scale;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = 'rgba(18,39,34,.22)';
+    ctx.beginPath(); ctx.ellipse(0, 2*scale, 7*scale, 2.5*scale, 0, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#334c45'; ctx.lineWidth = 2.2*scale; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-2*scale, -8*scale); ctx.lineTo(-3*scale+step, 0); ctx.moveTo(2*scale, -8*scale); ctx.lineTo(3*scale-step, 0); ctx.stroke();
+    roundedRect(ctx, -5*scale, -20*scale, 10*scale, 13*scale, 3*scale, tint, '#49675b');
+    ctx.fillStyle = '#e6b98f'; ctx.beginPath(); ctx.arc(0, -24*scale, 4.2*scale, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#38574f'; ctx.beginPath(); ctx.arc(0, -26*scale, 4.5*scale, Math.PI, Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawRemoteStations(w, h, scale) {
+    const remote = [
+      { key:'mall', x:w*.79, y:h*.43, label:'MALL HUB', building:'#d8e4dc', roof:'#6bb9b2', car:'#e7f0df' },
+      { key:'office', x:w*.91, y:h*.39, label:'OFFICE', building:'#9bb9b5', roof:'#547d83', car:'#d9e6ec' },
+      { key:'homes', x:w*.09, y:h*.43, label:'LOCAL', building:'#e5d7b8', roof:'#c98269', car:'#e9e1cf' }
+    ];
+    remote.forEach((site, index) => {
+      const property = state.properties[site.key];
+      if (!property) return;
+      const x=site.x, y=site.y, s=Math.max(.48, scale*.68);
+      // Dedicated plot and access lane.
+      polygon(ctx, [[x-47*s,y+17*s],[x+45*s,y+17*s],[x+56*s,y+52*s],[x-57*s,y+52*s]], '#9aaa8d', 'rgba(38,72,57,.45)');
+      polygon(ctx, [[x-38*s,y+23*s],[x+38*s,y+23*s],[x+46*s,y+46*s],[x-46*s,y+46*s]], '#647d73');
+      // Location-specific building.
+      roundedRect(ctx,x-24*s,y-29*s,48*s,43*s,5*s,site.building,'#718d81');
+      roundedRect(ctx,x-28*s,y-34*s,56*s,10*s,3*s,site.roof);
+      for(let j=0;j<3;j++) roundedRect(ctx,x-17*s+j*13*s,y-17*s,8*s,9*s,2*s,'#a8d8d0');
+      // Charging point and a customer vehicle.
+      roundedRect(ctx,x+25*s,y+20*s,7*s,18*s,2*s,'#e8eee0','#526e60');
+      ctx.fillStyle='#baf18b'; ctx.fillRect(x+27*s,y+23*s,3*s,4*s);
+      drawCar(x-9*s,y+36*s,s*.47,site.car,false,0,.95);
+      if (property.worker) drawWorker(x+38*s,y+42*s,s*.62,index*1.7,'#e6bd70');
+      // Status badge, visible at a glance.
+      roundedRect(ctx,x-36*s,y-49*s,72*s,13*s,6*s,'rgba(20,49,43,.82)');
+      ctx.fillStyle='#e7f4d7'; ctx.font=`bold ${Math.max(7,8*s)}px system-ui`; ctx.textAlign='center'; ctx.fillText(site.label,x,y-40*s);
+      if (!property.worker) {
+        ctx.fillStyle='#ffcf7c'; ctx.beginPath(); ctx.arc(x+40*s,y-28*s,3*s,0,Math.PI*2); ctx.fill();
+      }
+    });
+  }
+
+  function drawWorld() {
+    const w = viewW; const h = window.VVX ? VVX.safeH() : viewH;
+    if (h < viewH) { ctx.fillStyle = '#6f8b77'; ctx.fillRect(0, 0, w, viewH); }
+    if (window.VVX && VVX.drawLocation(w, h)) return;
+    drawBackground(w,h);
+    const mobile = w < 740;
+    const sceneCx = mobile ? w*.5 : w*.48;
+    const scale = Math.min(w / (mobile ? 520 : 1100), h / 650, mobile ? .9 : 1.05);
+    const buildingY = h * (mobile ? .47 : .48);
+    const roadY = h * .69;
+
+    // Trees and landscape dressing.
+    drawTree(w*.08, h*.65, scale*.8, '#3d775e');
+    drawTree(w*.17, h*.62, scale*.7, '#4a8767');
+    drawTree(w*.86, h*.61, scale*.85, '#39755e');
+    drawTree(w*.95, h*.66, scale*.65, '#53896a');
+    if (state.level >= 2) { drawTree(w*.29,h*.6,scale*.55,'#4b8866'); drawTree(w*.77,h*.62,scale*.62,'#4b8866'); }
+
+    // Station lot.
+    const lotX = mobile ? w*.06 : w*.23;
+    const lotW = mobile ? w*.88 : w*.55;
+    polygon(ctx, [[lotX,h*.55],[lotX+lotW,h*.55],[lotX+lotW+25,h*.82],[lotX-25,h*.82]], '#abb99b', 'rgba(38,72,57,.34)');
+    polygon(ctx, [[lotX+16,h*.57],[lotX+lotW-15,h*.57],[lotX+lotW+5,h*.79],[lotX-5,h*.79]], '#718d78');
+
+    // Small solar structure / station building.
+    const buildingScale = scale * (mobile ? .77 : .92);
+    drawBuilding(sceneCx, buildingY, buildingScale);
+    if (state.upgrades.solar > 0) drawSolarCanopy(sceneCx, buildingY + 79*buildingScale, 250*buildingScale, 42*buildingScale);
+
+    // Charger bays and vehicles. Bays grow outward as the player expands.
+    const capacity = getCapacity();
+    const maxDraw = Math.min(capacity, 7);
+    const slotGap = Math.min(87*scale, (lotW - 45) / Math.max(2,maxDraw));
+    const slotStart = sceneCx - ((maxDraw-1)*slotGap)/2;
+    for(let i=0;i<maxDraw;i++) {
+      const x = slotStart + i*slotGap;
+      const y = roadY - 14*scale;
+      // Parking stall lines.
+      ctx.strokeStyle = 'rgba(230,242,210,.58)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(x-28*scale,y+35*scale); ctx.lineTo(x-20*scale,y+88*scale); ctx.moveTo(x+29*scale,y+35*scale); ctx.lineTo(x+37*scale,y+88*scale); ctx.stroke();
+      drawCharger(x+27*scale, y+2*scale, scale*(mobile?.78:1), i >= 2, state.cars.some((car) => car.slot === i && !car.leaving));
+      const car = state.cars.find((entry) => entry.slot === i && !entry.leaving);
+      if (car) {
+        const reveal = Math.min(1, car.arrival);
+        drawCar(x-5*scale, y+47*scale + (1-reveal)*12, scale*(mobile?.78:1), car.color, car.premium, 0, reveal);
+        // Charge progress bar above each car.
+        roundedRect(ctx, x-24*scale, y+18*scale, 47*scale, 5*scale, 3*scale, 'rgba(12,35,35,.55)');
+        roundedRect(ctx, x-24*scale, y+18*scale, 47*scale*car.progress, 5*scale, 3*scale, '#c6f17c');
+      }
+    }
+
+    // Café/solar additions make the station visually richer.
+    if (state.upgrades.cafe > 0) {
+      ctx.fillStyle = '#f4d59b'; ctx.font = `${Math.max(8,10*scale)}px system-ui`; ctx.textAlign='center';
+      ctx.fillText('FRESH COFFEE', sceneCx+66*buildingScale, buildingY+84*buildingScale);
+    }
+    if (state.upgrades.battery > 0) {
+      const bx = sceneCx - 110*buildingScale; const by = buildingY + 76*buildingScale;
+      roundedRect(ctx,bx-17*buildingScale,by-17*buildingScale,36*buildingScale,34*buildingScale,5*buildingScale,'#3d5e68','#b7ded2');
+      roundedRect(ctx,bx-9*buildingScale,by-10*buildingScale,20*buildingScale,17*buildingScale,3*buildingScale,'#9ce9d1');
+      ctx.fillStyle='#284d4a'; ctx.font=`bold ${Math.max(7,9*scale)}px system-ui`; ctx.textAlign='center'; ctx.fillText('BATT',bx,by+2*buildingScale);
+    }
+    if (state.upgrades.mechanic > 0) {
+      const mx=sceneCx+130*buildingScale, my=buildingY+91*buildingScale;
+      roundedRect(ctx,mx-25*buildingScale,my-12*buildingScale,50*buildingScale,24*buildingScale,7*buildingScale,'#ded7b9','#7b8070');
+      ctx.fillStyle='#425d51'; ctx.font=`bold ${Math.max(7,8*scale)}px system-ui`; ctx.textAlign='center'; ctx.fillText('SERVICE',mx,my+3*buildingScale);
+    }
+
+    // Cars on the road / visitors approaching.
+    if (state.started) {
+      const roadCars = Math.min(3, state.waiting);
+      for(let i=0;i<roadCars;i++) drawCar(w*.23 + i*47*scale, h*.75, scale*.62, ['#dfe7d8','#87b7c2','#c7a17d'][i], false, 0, .9);
+    }
+
+    // Real-estate investments appear in the city skyline.
+    if (state.properties.mall) {
+      const mx=w*.73, my=h*.34;
+      roundedRect(ctx,mx-48*scale,my-18*scale,105*scale,75*scale,7*scale,'#d8e4dc','#78988a');
+      roundedRect(ctx,mx-40*scale,my-9*scale,89*scale,20*scale,3*scale,'#7fc5c0');
+      ctx.fillStyle='#294e4c'; ctx.font=`bold ${Math.max(8,11*scale)}px system-ui`; ctx.textAlign='center'; ctx.fillText('MALL',mx+4*scale,my+43*scale);
+    }
+    if (state.properties.office) {
+      const ox=w*.84, oy=h*.29; roundedRect(ctx,ox-23*scale,oy,47*scale,95*scale,4*scale,'#719a9a','#c4dfcf');
+      ctx.fillStyle='#d7f2d9'; for(let r=0;r<5;r++) for(let c=0;c<2;c++) ctx.fillRect(ox-14*scale+c*18*scale,oy+12*scale+r*15*scale,8*scale,7*scale);
+    }
+    if (state.properties.homes) {
+      const hx=w*.13, hy=h*.40; for(let i=0;i<2;i++){ const x=hx+i*42*scale; polygon(ctx,[[x-18*scale,hy],[x,hy-22*scale],[x+18*scale,hy]],'#c98269'); roundedRect(ctx,x-15*scale,hy,30*scale,34*scale,3*scale,'#e5d7b8','#9a9a78'); }
+    }
+
+    // Main-site technician walks between the service shed and charger bays.
+    if (state.mainWorker) drawWorker(sceneCx + 168*buildingScale + Math.sin(state.elapsed*1.7)*9*buildingScale, buildingY + 128*buildingScale, buildingScale*.78, .8, '#e6bd70');
+
+    // Every acquired location is rendered as its own live charging outpost.
+    drawRemoteStations(w, h, scale);
+
+    // Level-based development in the skyline.
+    if (state.level >= 3) {
+      ctx.fillStyle='rgba(35,74,69,.25)';
+      for(let i=0;i<4;i++) {
+        const x=w*.72+i*20*scale; const y=h*.34+(i%2)*12;
+        roundedRect(ctx,x,y,13*scale,h*.22*(.65+(i%3)*.1),3,'#668b80');
+        ctx.fillStyle='rgba(232,251,202,.28)';
+        for(let r=0;r<4;r++) ctx.fillRect(x+3*scale,y+8*scale+r*12*scale,3*scale,3*scale);
+        ctx.fillStyle='rgba(35,74,69,.25)';
+      }
+    }
+  }
+
+  function resize() {
+    viewW = window.innerWidth;
+    viewH = window.innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    canvas.width = Math.max(1, Math.floor(viewW*dpr));
+    canvas.height = Math.max(1, Math.floor(viewH*dpr));
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+
+  function frame(now) {
+    if (!lastFrame) lastFrame = now;
+    const dt = Math.min(.05, Math.max(0, (now-lastFrame)/1000));
+    lastFrame = now;
+    update(dt);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    drawWorld();
+    requestAnimationFrame(frame);
+  }
+
+  function handleFirstInput() {
+    if (!state.started && !state.paused && !state.levelComplete) startGameFromInput();
+  }
+
+  $('buildList').addEventListener('click', (event) => {
+    const propertyButton = event.target.closest('[data-property]');
+    if (propertyButton) { investProperty(propertyButton.dataset.property, propertyButton.dataset.mode); return; }
+    const button = event.target.closest('[data-upgrade]');
+    if (!button) return;
+    buyUpgrade(button.dataset.upgrade);
+  });
+  $('cityButton').addEventListener('click', () => { $('cityOverlay').hidden = false; renderCityMap(); });
+  $('chartsButton').addEventListener('click', () => { $('analyticsOverlay').hidden = false; renderAnalytics(); });
+  document.querySelectorAll('[data-close]').forEach(btn => btn.addEventListener('click', () => { $(btn.dataset.close).hidden = true; }));
+  $('collectButton').addEventListener('click', collectEarnings);
+  $('pauseButton').addEventListener('click', togglePause);
+  $('resumeButton').addEventListener('click', resumeGame);
+  $('continueButton').addEventListener('click', nextLevel);
+  $('resetButton').addEventListener('click', resetSave);
+  $('challengeAction').addEventListener('click', solveChallenge);
+  $('challengeDismiss').addEventListener('click', dismissChallenge);
+
+  root.addEventListener('pointerdown', (event) => {
+    pointerDown = true;
+    touchLike = event.pointerType === 'touch';
+    if (!event.target.closest('button')) handleFirstInput();
+  }, { passive: true });
+  root.addEventListener('pointerup', () => { pointerDown = false; }, { passive: true });
+
+  window.addEventListener('keydown', (event) => {
+    if (['ArrowDown','ArrowUp','ArrowLeft','ArrowRight',' ','Spacebar'].includes(event.key)) event.preventDefault();
+    if (event.key === 'Escape' || event.key.toLowerCase() === 'p') {
+      if (state.paused) resumeGame(); else togglePause();
+    }
+    if (event.key === ' ' && state.paused) resumeGame();
+  });
+  window.addEventListener('resize', resize, { passive: true });
+  window.addEventListener('wheel', (event) => {
+    if (!event.target || !event.target.closest || !event.target.closest('.build-list')) event.preventDefault();
+  }, { passive: false });
+  window.addEventListener('contextmenu', (event) => event.preventDefault());
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && state.started && !state.paused && !state.levelComplete) {
+      state.paused = true;
+      stopGameplay();
+      $('pauseOverlay').hidden = false;
+    }
+  });
+  window.addEventListener('pagehide', stopGameplay);
+
+  // Local development works without PokiSDK. In Poki, initialization failures are non-fatal.
+  async function initialize() {
+    loadGame();
+    resize();
+    updateUI();
+    const sdk = window.PokiSDK;
+    if (sdk && typeof sdk.init === 'function') {
+      try { await sdk.init(); state.sdkLoaded = true; }
+      catch (_) { state.sdkLoaded = false; }
+    }
+    markGameLoaded();
+    updateUI();
+    if (state.levelComplete) {
+      const mission = getLevelData();
+      $('levelOverlayTitle').textContent = state.level === 1 ? 'Your first hub is thriving!' : mission.title;
+      $('levelOverlayText').textContent = `You served ${state.totalServed} drivers and earned the road's trust. A bigger network is ready.`;
+      $('levelOverlayReward').textContent = `+$${mission.reward.toLocaleString('en-US')} BONUS`;
+      $('levelOverlay').hidden = false;
+    }
+    requestAnimationFrame(frame);
+    if (state.savedGame && state.totalServed > 0 && !state.levelComplete) showToast('Welcome back, your network is saved!', '#d7ff8e');
+  }
+
+  window.__VV = { state, $, showToast, updateUI, saveGame, formatMoney, ctx, drawBackground, drawCar, drawCharger, drawWorker, roundedRect, polygon, start: startGameFromInput, playing: () => state.sdkPlaying, stop: stopGameplay, play: startGameplay, lastFrame: () => { lastFrame = performance.now(); }, cap: getCapacity, ipm: getIncomePerMinute, level: getLevelData, priceOf };
+  initialize();
+  setTimeout(() => { if (!window.VVX) { const d = document.createElement('div'); d.style.cssText = 'position:fixed;z-index:99;left:10px;right:10px;top:70px;padding:14px;border-radius:14px;background:#7a1f12;color:#fff;font:700 13px system-ui'; d.textContent = 'Update needed: hyper.js is missing or old. Replace ALL 4 files, then hard refresh.'; document.body.appendChild(d); } }, 1500);
+})();
+
+</script>
+<script>
+(() => {
+  'use strict';
+  const V = window.__VV;
+  if (!V) {
+    const d = document.createElement('div');
+    d.style.cssText = 'position:fixed;z-index:99;left:10px;right:10px;top:70px;padding:14px;border-radius:14px;background:#7a1f12;color:#fff;font:700 13px system-ui';
+    d.textContent = 'Update needed: game.js is an old version. Replace ALL 4 files (index.html, styles.css, game.js, hyper.js) with the new ones, then hard refresh.';
+    document.body.appendChild(d); return;
+  }
+  const S = V.state, $ = V.$, M = V.formatMoney, KEY = 'voltValleyHyperV2', CYCLE = 30;
+  const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+
+  const BASE = [
+    { id: 'mall', name: 'Grand Mall', icon: '🏬', zone: 'Retail core', foot: 920, inc: 185, price: 4200, rent: 520, lv: 1, col: '#6bb9b2' },
+    { id: 'office', name: 'Business Park', icon: '🏙️', zone: 'Business district', foot: 680, inc: 142, price: 3100, rent: 420, lv: 1, col: '#547d83' },
+    { id: 'homes', name: 'Greenview Homes', icon: '🏡', zone: 'Residential', foot: 430, inc: 105, price: 2300, rent: 300, lv: 1, col: '#c98269' },
+    { id: 'hotel', name: 'Skyline Hotels', icon: '🏨', zone: 'Hospitality', foot: 590, inc: 155, price: 3900, rent: 460, lv: 2, col: '#8a79b8' },
+    { id: 'university', name: 'University Quarter', icon: '🎓', zone: 'Education', foot: 510, inc: 128, price: 3400, rent: 390, lv: 2, col: '#b9893f' },
+    { id: 'station', name: 'Metro Square', icon: '🚉', zone: 'Transit', foot: 780, inc: 195, price: 5100, rent: 610, lv: 3, col: '#4f8fc2' },
+    { id: 'waterfront', name: 'Waterfront', icon: '🌆', zone: 'Leisure', foot: 720, inc: 178, price: 4700, rent: 550, lv: 3, col: '#3fa7a0' },
+    { id: 'stadium', name: 'Metro Stadium', icon: '🏟️', zone: 'Entertainment', foot: 860, inc: 210, price: 5900, rent: 690, lv: 4, col: '#c0564f' },
+    { id: 'airport', name: 'Airport Link', icon: '✈️', zone: 'Transport hub', foot: 1100, inc: 240, price: 6800, rent: 780, lv: 5, col: '#6f8fb0' }
+  ];
+  let PLOTS = BASE, PL = {};
+  const BOSSES = {
+    dana: { n: 'Dana Ortiz', co: 'CityCab Fleet', ic: '🚕', line: 'My cabs run dry fast. Keep them moving.' },
+    marco: { n: 'Marco Silva', co: 'SwiftParcel', ic: '📦', line: 'Vans on a clock. Every minute costs me.' },
+    chen: { n: 'Ms. Chen', co: 'Grand Mall Mgmt', ic: '🛍️', loc: 'mall', line: 'Shoppers expect a flawless experience.' },
+    reyes: { n: 'Mayor Reyes', co: 'City Hall', ic: '🏛️', lvl: 3, line: 'Show the city a clean, reliable network.' },
+    lena: { n: 'Lena Park', co: 'Campus Mobility', ic: '🎓', loc: 'university', line: 'Students need cheap, constant charging.' },
+    rex: { n: 'Rex Dunn', co: 'Stadium Events', ic: '🏟️', loc: 'stadium', line: 'Game night means thousands of cars.' },
+    sky: { n: 'Capt. Okafor', co: 'SkyLink Airport', ic: '✈️', loc: 'airport', line: 'Travelers do not wait. Neither do I.' }
+  };
+  const RANKS = [[0, 'Local Startup'], [60, 'City Operator'], [200, 'Regional Player'], [500, 'National Network'], [1100, 'Global Tycoon']];
+  const LOANS = [
+    { id: 's', name: 'Starter loan', amt: 1000, rate: .08, n: 12, cr: 0 },
+    { id: 'm', name: 'Growth loan', amt: 5000, rate: .11, n: 24, cr: 560 },
+    { id: 'l', name: 'Expansion loan', amt: 20000, rate: .14, n: 36, cr: 640 },
+    { id: 'x', name: 'Empire facility', amt: 75000, rate: .17, n: 48, cr: 720 }
+  ];
+  const COLORS = ['#ec6a57', '#68b9e8', '#e4c36e', '#d99cc6', '#dce6e2', '#8ca5a0'];
+
+  const fresh = () => ({ locs: {}, bank: { loans: [], credit: 640, missed: 0 }, trust: {}, city: 0, openCities: [0], cities: {}, daily: { last: '', streak: 0 }, dm: null, boostT: 0, adCashT: 0, dblLevel: 0, xp: 0, done: 0, active: [], board: [], boardT: 0, earned: 0, cycleT: CYCLE, ev: 1, hist: [], nid: 1 });
+  let H = fresh(), view = null, tab = 'map', sel = 'mall', lastCash = S.cash, lastT = performance.now(), pointerHeld = false, popups = [], uiT = 0;
+
+  // ---------- helpers ----------
+  const allCities = () => Object.assign({}, H.cities, { [H.city]: H.locs });
+  const locTotal = () => Object.values(allCities()).reduce((a, o) => a + Object.keys(o).length, 0);
+  const locCount = locTotal;
+  const owns = (id) => Object.values(allCities()).some((o) => o[id]);
+  const pm = (c) => Math.pow(1.6, c), im = (c) => Math.pow(1.5, c);
+  const plotAt = (c, b) => Object.assign({}, b, { price: Math.round(b.price * pm(c)), rent: Math.round(b.rent * pm(c)), inc: Math.round(b.inc * im(c)), lv: c ? 1 : b.lv });
+  const applyCity = () => { PLOTS = BASE.map((b) => plotAt(H.city, b)); PL = Object.fromEntries(PLOTS.map((p) => [p.id, p])); };
+  const CN = ['Volt Valley', 'Harbor Bay', 'Sunset Desert', 'Alpine Heights', 'Neo Osaka', 'Nordic Fjord', 'Rio Verde', 'Metro Prime', 'Sahara Gate'];
+  const CT = ['rgba(0,0,0,0)', 'rgba(40,110,190,.18)', 'rgba(230,150,60,.22)', 'rgba(190,225,255,.22)', 'rgba(255,120,170,.16)', 'rgba(120,190,255,.2)', 'rgba(60,200,120,.16)', 'rgba(120,90,200,.2)', 'rgba(235,190,90,.24)'];
+  const CI = ['🏞️', '⚓', '🏜️', '🏔️', '🗼', '❄️', '🌴', '🌃', '🐪'];
+  const cityName = (i = H.city) => CN[i] || `Megacity ${i - CN.length + 2}`;
+  const cityCost = (i) => Math.round(12000 * Math.pow(1.7, i - 1)), cityLv = (i) => 5 + i;
+  const debt = () => H.bank.loans.reduce((a, l) => a + l.left, 0);
+  const limit = () => Math.max(0, Math.round((H.bank.credit - 300) * 70));
+  const rateOf = (b) => clamp(b + (650 - H.bank.credit) * .0003, .05, .3);
+  const rankIdx = () => RANKS.reduce((a, r, i) => (H.xp >= r[0] ? i : a), 0);
+  const bossOn = (k) => { const b = BOSSES[k]; return b.loc ? owns(b.loc) : b.lvl ? S.level >= b.lvl : true; };
+  const bossRank = (k) => Math.min(5, 1 + Math.floor((H.trust[k] || 0) / 25));
+  const fareMult = () => (1 + .03 * locCount() + .02 * Object.keys(BOSSES).reduce((a, k) => a + (bossRank(k) - 1), 0) + .02 * rankIdx()) * (H.boostT > 0 ? 2 : 1);
+  const gross = (p, l) => Math.round(p.inc * .8 * (.6 + .4 * l.lvl) * (.7 + S.reputation / 200) * (1 + .04 * locCount()) * (l.mgr ? 1.1 : 1));
+  const rentOf = (p) => Math.round(p.rent * .18);
+  const upkeep = (p, l) => Math.round(p.price * .004 * l.lvl);
+  const net = (p, l) => gross(p, l) - upkeep(p, l) - (l.mode === 'rent' ? rentOf(p) : 0) - (l.mgr ? 10 : 0);
+  const bayCost = (p, l) => Math.round(p.price * .3 * Math.pow(1.6, l.lvl - 1));
+  const mgrCost = (p) => Math.round(250 + p.price * .05);
+  const pending = () => Object.values(allCities()).reduce((a, o) => a + Object.values(o).reduce((b, l) => b + l.pending, 0), 0);
+  const worth = () => Math.round(S.cash + pending() + Object.entries(allCities()).reduce((a, [c, o]) => a + Object.keys(o).reduce((b, k) => b + (o[k].mode === 'rent' ? 0 : BASE.find((x) => x.id === k).price * pm(+c)), 0), 0) - debt());
+  const gain = (n) => { S.cash += n; lastCash = S.cash; };
+  const spend = (n) => { S.cash -= n; lastCash = S.cash; };
+  const need = (n) => V.showToast(`Need ${M(n - S.cash)} more`, '#ffd48a');
+  const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+  function save() { H.cities[H.city] = H.locs; H.ts = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(H)); } catch (_) { /* storage may be blocked */ } }
+  function load() {
+    try {
+      const d = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (d && typeof d === 'object') { H = Object.assign(fresh(), d); H.bank = Object.assign(fresh().bank, d.bank || {}); if (!Array.isArray(H.openCities)) H.openCities = [0]; H.cities = H.cities || {}; H.locs = H.cities[H.city] = H.cities[H.city] || H.locs || {}; }
+    } catch (_) { H = fresh(); }
+    applyCity(); lastCash = S.cash; offline();
+  }
+
+  // Locations keep earning at quarter speed while the game is closed (max 1 hour).
+  function offline() {
+    const away = Math.min(3600, (Date.now() - (H.ts || Date.now())) / 1000);
+    if (away < 60) return;
+    const cyc = Math.floor(away / CYCLE * .25); let tot = 0;
+    for (const [c, o] of Object.entries(allCities())) for (const [k, l] of Object.entries(o)) {
+      const p = plotAt(+c, BASE.find((x) => x.id === k)), n = Math.max(0, net(p, l)) * cyc; l.pending += n; tot += n;
+    }
+    if (tot >= 1) setTimeout(() => V.showToast(`Welcome back! Locations earned ${M(tot)} while you were away`, '#9be7ff'), 1600);
+  }
+  function saveAll(flash) {
+    V.saveGame(); save();
+    if (flash) { const b = $('saveBtn'); b.textContent = '✓'; setTimeout(() => { b.textContent = '💾'; }, 1200); }
+  }
+  setInterval(() => { if (S.started) saveAll(false); }, 15000);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) saveAll(false); });
+  window.addEventListener('beforeunload', () => saveAll(false));
+
+  // ---------- locations ----------
+  function acquire(id, kind) {
+    const p = PL[id]; if (!p || H.locs[id]) return;
+    if (S.level < p.lv) { V.showToast(`Unlocks at company level ${p.lv}`, '#ffd48a'); return; }
+    startG();
+    let cost = kind === 'rent' ? p.rent : kind === 'buy' ? p.price : Math.round(p.price * .2);
+    if (S.cash < cost) return need(cost);
+    if (kind === 'bank') {
+      const fin = p.price - cost;
+      if (H.bank.credit < 560) { V.showToast('Credit score too low for a mortgage (need 560)', '#ffb38f'); return; }
+      if (debt() + fin > limit()) { V.showToast(`Bank limit reached (${M(limit())} total debt)`, '#ffb38f'); return; }
+      const r = rateOf(.09), n = 36, tot = Math.ceil(fin * (1 + r));
+      H.bank.loans.push({ id: H.nid++, name: `${p.name} mortgage`, left: tot, pay: Math.ceil(tot / n), n, plot: id });
+    }
+    spend(cost);
+    H.locs[id] = { mode: kind === 'rent' ? 'rent' : kind === 'buy' ? 'own' : 'bank', lvl: 1, pending: 0, mgr: false };
+    V.showToast(kind === 'bank' ? `${p.name} financed! Bank deducts installments each cycle.` : `${p.name} is yours!`, '#d7ff8e');
+    done();
+  }
+  function act(a, id) {
+    const p = PL[id], l = H.locs[id];
+    if (a === 'visit') return setView(id);
+    if (a === 'rent' || a === 'buy' || a === 'bank') return acquire(id, a);
+    if (!l) return;
+    if (a === 'collect') { if (l.pending < 1) return V.showToast('Nothing to collect yet', '#b6d5c8'); const n = Math.floor(l.pending); gain(n); l.pending = 0; V.showToast(`+${M(n)} collected`, '#d7ff8e'); }
+    if (a === 'bays') { if (l.lvl >= 5) return; const c = bayCost(p, l); if (S.cash < c) return need(c); spend(c); l.lvl++; V.showToast(`${p.name} expanded to ${l.lvl + 1} bays!`, '#d7ff8e'); }
+    if (a === 'mgr') { if (l.mgr) return; const c = mgrCost(p); if (S.cash < c) return need(c); spend(c); l.mgr = true; V.showToast('Manager hired. Earnings auto-collect!', '#d7ff8e'); }
+    done();
+  }
+  function collectAll() { let n = 0; for (const o of Object.values(allCities())) for (const l of Object.values(o)) { n += Math.floor(l.pending); l.pending = 0; } if (n < 1) return V.showToast('Nothing to collect yet', '#b6d5c8'); gain(n); V.showToast(`+${M(n)} collected from all locations`, '#d7ff8e'); done(); }
+  function done() { V.updateUI(); V.saveGame(); save(); renderAll(true); }
+
+  // ---------- bank ----------
+  function takeLoan(id) {
+    const o = LOANS.find((x) => x.id === id); if (!o) return;
+    if (H.bank.credit < o.cr) return V.showToast(`Credit score ${o.cr}+ required`, '#ffb38f');
+    if (debt() + o.amt > limit()) return V.showToast(`Bank limit reached (${M(limit())} total debt)`, '#ffb38f');
+    startG();
+    const r = rateOf(o.rate), tot = Math.ceil(o.amt * (1 + r));
+    H.bank.loans.push({ id: H.nid++, name: o.name, left: tot, pay: Math.ceil(tot / o.n), n: o.n });
+    gain(o.amt); V.showToast(`${M(o.amt)} deposited. Installments are automatic.`, '#d7ff8e'); done();
+  }
+  function payoff(id) {
+    const i = H.bank.loans.findIndex((l) => l.id === id); if (i < 0) return;
+    const l = H.bank.loans[i]; if (S.cash < l.left) return need(l.left);
+    spend(l.left); H.bank.loans.splice(i, 1); H.bank.credit = Math.min(850, H.bank.credit + 12);
+    V.showToast('Loan cleared! Credit score up.', '#d7ff8e'); done();
+  }
+
+  // ---------- billing cycle ----------
+  function cycle() {
+    const evm = H.ev; H.ev = 1; let inc = 0, bills = 0;
+    for (const [cc, locs] of Object.entries(allCities())) for (const [k, l] of Object.entries(locs)) {
+      const p = plotAt(+cc, BASE.find((x) => x.id === k)), g = Math.round(gross(p, l) * evm * (H.boostT > 0 ? 2 : 1)), c = upkeep(p, l) + (l.mode === 'rent' ? rentOf(p) : 0) + (l.mgr ? 10 : 0);
+      l.pending = Math.max(0, l.pending + g - c); inc += g; bills += c;
+      popups.push({ id: k, c: +cc, txt: `+${M(Math.max(0, g - c))}`, t: 0 });
+      if (l.mgr && l.pending >= 1) { gain(Math.floor(l.pending)); l.pending = 0; }
+    }
+    const power = Math.round(V.cap() * 6 * (1 - Math.min(.6, S.upgrades.solar * .2))); spend(Math.min(S.cash, power)); bills += power;
+    let missed = false;
+    for (const l of [...H.bank.loans]) {
+      const due = Math.min(l.pay, l.left);
+      if (S.cash >= due) { spend(due); l.left -= due; bills += due; if (l.left <= .5) { H.bank.loans.splice(H.bank.loans.indexOf(l), 1); H.bank.credit = Math.min(850, H.bank.credit + 15); V.showToast(`${l.name} fully repaid!`, '#d7ff8e'); } }
+      else { missed = true; l.left += Math.round(due * .05); H.bank.missed++; H.bank.credit = Math.max(300, H.bank.credit - 25); S.reputation = Math.max(20, S.reputation - 2); }
+    }
+    if (missed) V.showToast('Missed loan payment! Late fee added, credit score down.', '#ffb38f');
+    else if (H.bank.loans.length) H.bank.credit = Math.min(850, H.bank.credit + 2);
+    H.hist.push(Math.round(inc - bills)); H.hist = H.hist.slice(-12);
+    if (!missed && locCount()) V.showToast(`Billing: +${M(inc)} income, -${M(bills)} bills`, inc >= bills ? '#d7ff8e' : '#ffd48a');
+    if (Math.random() < .14) {
+      const e = pick([[1.4, '🎉 City festival! Location income +40% next cycle'], [.75, '⛈ Storm outages: location income -25% next cycle'], [1.25, '📣 Viral post! Location income +25% next cycle']]);
+      H.ev = e[0]; setTimeout(() => V.showToast(e[1], e[0] > 1 ? '#9be7ff' : '#ffb38f'), 2300);
+    }
+    H.cycleT = CYCLE; V.updateUI(); save();
+  }
+
+  // ---------- jobs ----------
+  function mkJob(bk) {
+    const r = bossRank(bk), sc = 1 + (S.level - 1) * .35 + r * .25, cap = V.cap();
+    const t = pick(['serve', 'earn', 'rep', 'clear']);
+    const j = { id: H.nid++, boss: bk, type: t, exp: 75 };
+    if (t === 'serve') { j.goal = Math.round(6 * sc + cap); j.time = Math.round(j.goal * 6.5 + 15); j.cash = Math.round(j.goal * (70 + r * 8)); j.title = `Charge ${j.goal} cars`; }
+    if (t === 'earn') { j.goal = Math.round(500 * Math.pow(sc, 1.3)); j.time = clamp(Math.round(j.goal / Math.max(1, V.ipm() / 60) * .9 + 20), 60, 300); j.cash = Math.round(j.goal * .35); j.title = `Earn ${M(j.goal)}`; }
+    if (t === 'rep') { j.goal = Math.min(98, Math.max(Math.round(S.reputation) + 5, 78) + r); j.time = 70 + r * 15; j.cash = 250 + r * 120 + S.level * 80; j.title = `Reach ${j.goal}% reputation`; }
+    if (t === 'clear') { j.goal = 40 + r * 10; j.time = Math.round(j.goal * 2.3); j.cash = 300 + r * 100 + S.level * 60; j.title = `Keep the queue clear for ${j.goal}s`; }
+    j.trust = 8 + r * 2; j.xp = Math.round(10 * sc); return j;
+  }
+  function accept(id) {
+    if (H.active.length >= 3 + (rankIdx() >= 2) + (rankIdx() >= 4)) return V.showToast('Too many active jobs. Finish one first.', '#ffd48a');
+    const i = H.board.findIndex((j) => j.id === id); if (i < 0) return;
+    const j = H.board.splice(i, 1)[0]; startG();
+    j.left = j.time; j.acc = 0; j.prog = 0; j.b = { s: S.totalServed, e: H.earned }; H.active.push(j);
+    V.showToast(`Job accepted: ${j.title}`, '#d7ff8e'); renderAll(true); save();
+  }
+  function finish(j, ok) {
+    H.active.splice(H.active.indexOf(j), 1);
+    const b = BOSSES[j.boss], before = bossRank(j.boss);
+    if (ok) {
+      gain(j.cash); H.trust[j.boss] = Math.min(100, (H.trust[j.boss] || 0) + j.trust); H.xp += j.xp; H.done++;
+      V.showToast(`${b.n}: +${M(j.cash)} · trust up`, '#d7ff8e');
+      if (bossRank(j.boss) > before) setTimeout(() => V.showToast(`${b.n} now rates you tier ${bossRank(j.boss)}! Bigger jobs, bonus income.`, '#9be7ff'), 2300);
+    } else {
+      S.reputation = Math.max(20, S.reputation - 3); H.trust[j.boss] = Math.max(0, (H.trust[j.boss] || 0) - 4);
+      V.showToast(`Job failed for ${b.n}. Reputation -3`, '#ffb38f');
+    }
+    V.updateUI(); V.saveGame(); save(); renderAll(true);
+  }
+  function jobTick(dt) {
+    for (const j of [...H.active]) {
+      j.left -= dt;
+      if (j.type === 'serve') j.prog = S.totalServed - j.b.s;
+      else if (j.type === 'earn') j.prog = Math.floor(H.earned - j.b.e);
+      else if (j.type === 'rep') j.prog = Math.floor(S.reputation);
+      else { if (S.waiting <= 1) j.acc += dt; j.prog = Math.floor(j.acc); }
+      if (j.prog >= j.goal) finish(j, true); else if (j.left <= 0) finish(j, false);
+    }
+    H.board = H.board.filter((j) => (j.exp -= dt) > 0);
+    if (H.board.length < 5 && (H.boardT -= dt) <= 0) {
+      const ks = Object.keys(BOSSES).filter(bossOn), k = pick(ks);
+      if (!H.board.some((x) => x.boss === k)) H.board.push(mkJob(k));
+      H.boardT = 7;
+    }
+  }
+
+  // ---------- main tick ----------
+  function step(dt) {
+    if (S.cash > lastCash) H.earned += S.cash - lastCash; lastCash = S.cash;
+    if ((H.cycleT -= dt) <= 0) cycle();
+    jobTick(dt); ensureDM();
+    H.boostT = Math.max(0, H.boostT - dt); H.adCashT = Math.max(0, H.adCashT - dt);
+    for (const p of popups) p.t += dt; popups = popups.filter((p) => p.t < 2.2);
+    if ((uiT -= dt) <= 0) { uiT = .5; renderAll(false); }
+  }
+  setInterval(() => {
+    const now = performance.now(), dt = Math.min(.5, (now - lastT) / 1000); lastT = now;
+    if (!S.paused && !S.levelComplete && S.started) step(dt);
+  }, 250);
+
+  // ---------- views ----------
+  function setView(id) {
+    view = id || null; $('gameRoot').classList.toggle('visiting', !!view);
+    closeHub(); renderAll(true);
+    if (view) { startG(); hudTick(); } else V.updateUI();
+  }
+  const actions = (id) => {
+    const p = PL[id], l = H.locs[id], d = (a, t, c) => `<button data-do="${a}" data-id="${id}" class="${c || ''}">${t}</button>`;
+    if (!l) {
+      if (S.level < p.lv) return `<div class="lp-lock">🔒 Reach company level ${p.lv} to open this district (you are level ${S.level}). Complete milestones to level up.</div>`;
+      const dn = Math.round(p.price * .2);
+      return `<div class="lp-a">${d('rent', `RENT<small>${M(p.rent)} deposit · ${M(rentOf(p))}/cycle</small>`, S.cash < p.rent ? 'poor' : '')}${d('buy', `BUY CASH<small>${M(p.price)}</small>`, S.cash < p.price ? 'poor' : '')}${d('bank', `🏦 FINANCE<small>${M(dn)} down · bank pays the rest</small>`, S.cash < dn ? 'poor' : '')}</div>`;
+    }
+    const bc = bayCost(p, l);
+    return `<div class="lp-a">${d('collect', `COLLECT<small>${M(l.pending)}</small>`, l.pending < 1 ? 'poor' : '')}${l.lvl < 5 ? d('bays', `ADD BAYS<small>${M(bc)} · lvl ${l.lvl}/5</small>`, S.cash < bc ? 'poor' : '') : '<button disabled>MAX BAYS</button>'}${l.mgr ? '<button disabled>MANAGER ✓</button>' : d('mgr', `HIRE MANAGER<small>${M(mgrCost(p))} · auto-collect</small>`, S.cash < mgrCost(p) ? 'poor' : '')}</div>`;
+  };
+  const modeTxt = (l) => !l ? 'FOR SALE' : l.mode === 'rent' ? 'LEASED' : l.mode === 'bank' ? 'FINANCED' : 'OWNED';
+  const sig = {};
+  const put = (id, html) => { const el = $(id); if (el && sig[id] !== html) { sig[id] = html; const sc = el.scrollTop; el.innerHTML = html; el.scrollTop = sc; } };
+
+  function goalHTML() {
+    const m = V.level(), served = Math.min(S.totalServed, m.goal), ok1 = S.totalServed >= m.goal, ok2 = m.needs(S);
+    const aj = H.active[0], b = aj && BOSSES[aj.boss];
+    return `<div class="mission-top"><span class="eyebrow">LEVEL ${S.level} GOAL</span><span class="tiny-count">+${M(m.reward)}</span></div><h1>${m.title}</h1>
+<ul class="goal-list"><li class="${ok1 ? 'ok' : ''}"><i>${ok1 ? '✓' : '○'}</i>Serve ${m.goal} drivers <b>${served}/${m.goal}</b></li><li class="${ok2 ? 'ok' : ''}"><i>${ok2 ? '✓' : '○'}</i>${m.req}</li></ul>
+${aj ? `<div class="goal-job">${b.ic} <span>${aj.title}</span><b>${mmss(Math.max(0, aj.left))}</b></div><div class="progress-track"><span style="width:${clamp(aj.prog / aj.goal * 100, 0, 100)}%"></span></div>` : `<div class="goal-job idle">💼 Open <b>JOBS</b> for paid contracts</div>`}`;
+  }
+  function locBarHTML() {
+    return `<button data-nav="world">📍 ${cityName()}</button><button data-view="" class="${!view ? 'on' : ''}">⚡ Main</button>` + PLOTS.map((p) => { const l = H.locs[p.id]; return `<button data-view="${p.id}" class="${view === p.id ? 'on' : ''} ${l ? 'own' : S.level < p.lv ? 'lock' : ''}">${p.icon} ${l ? '' : S.level < p.lv ? '🔒' : '＋'}</button>`; }).join('');
+  }
+  function locPanelHTML() {
+    if (!view) return '';
+    const p = PL[view], l = H.locs[view];
+    const info = l ? `<div class="lp-s"><span>Net <b>${M(net(p, l))}</b>/cycle</span><span>📍 <b>${cityName()}</b></span><span>Bays <b>${l.lvl + 1}</b></span><span>Pending <b>${M(l.pending)}</b></span></div>` : `<div class="lp-s"><span>Est. <b>+${M(Math.round(p.inc * .8))}</b>/cycle</span><span><b>${p.foot}</b> drivers/day</span></div>`;
+    return `<div class="lp-h"><b>${p.icon} ${p.name}</b><span class="tag ${l ? 'g' : 'a'}">${modeTxt(l)}</span><button data-view="" class="lp-back">← MAIN</button></div>${info}${actions(view)}`;
+  }
+
+  function hubHTML() {
+    if (tab === 'world') return worldHTML();
+    if (tab === 'daily') return dailyHTML();
+    if (tab === 'map') {
+      const p = PL[sel], l = H.locs[sel];
+      const tiles = PLOTS.map((q) => { const o = H.locs[q.id]; return `<button class="plot-tile ${sel === q.id ? 'selected' : ''} ${o ? 'owned' : ''} ${S.level < q.lv ? 'locked' : ''}" data-sel="${q.id}"><span class="plot-icon">${q.icon}</span><span class="plot-name">${q.name}</span><span class="plot-meta">${o ? '⚡ ' + modeTxt(o) : S.level < q.lv ? '🔒 Level ' + q.lv : 'Available'}</span></button>`; }).join('');
+      return `<div class="city-layout"><div class="city-grid">${tiles}</div><aside class="plot-details"><span class="eyebrow">${modeTxt(l)} · ${p.zone}</span><h3>${p.icon} ${p.name}</h3><div class="plot-metrics"><div><small>FOOTFALL / DAY</small><strong>${p.foot}</strong></div><div><small>${l ? 'NET / CYCLE' : 'EST. / CYCLE'}</small><strong>${M(l ? net(p, l) : Math.round(p.inc * .8))}</strong></div><div><small>LAND PRICE</small><strong>${M(p.price)}</strong></div><div><small>OPENS AT</small><strong>LEVEL ${p.lv}</strong></div></div><button class="primary-button compact-button wide" data-do="visit" data-id="${sel}">👁 VISIT LOCATION</button>${actions(sel)}</aside></div><div class="management-foot"><span>Network bonus: <b>+${Math.round((fareMult() - 1) * 100)}%</b> fares from ${locCount()} locations, boss ranks &amp; network rank. Billing every 30s.</span><button class="primary-button compact-button" data-do="all">COLLECT ALL <b>${M(pending())}</b></button></div>`;
+    }
+    if (tab === 'jobs') {
+      const ri = rankIdx(), nxt = RANKS[ri + 1], base = RANKS[ri][0], pct = nxt ? (H.xp - base) / (nxt[0] - base) * 100 : 100, maxA = 3 + (ri >= 2) + (ri >= 4);
+      const bosses = Object.keys(BOSSES).map((k) => { const b = BOSSES[k], on = bossOn(k); return `<div class="boss ${on ? '' : 'off'}"><span class="bi">${b.ic}</span><div><b>${b.n}</b><small>${on ? `${b.co} · tier ${bossRank(k)}/5` : b.loc ? '🔒 Own ' + PL[b.loc].name : '🔒 Company level ' + b.lvl}</small><div class="mini"><span style="width:${(H.trust[k] || 0)}%"></span></div></div></div>`; }).join('');
+      const act = H.active.map((j) => `<div class="job act"><div class="jh"><b>${BOSSES[j.boss].ic} ${j.title}</b><span>${mmss(Math.max(0, j.left))}</span></div><div class="mini big"><span style="width:${clamp(j.prog / j.goal * 100, 0, 100)}%"></span></div><small>${j.prog}/${j.goal} · reward ${M(j.cash)} · fail = -3 rep</small></div>`).join('') || '<p class="empty">No active jobs. Accept one below.</p>';
+      const off = H.board.map((j) => `<div class="job"><div class="jh"><b>${BOSSES[j.boss].ic} ${j.title}</b><span>${mmss(j.time)} limit</span></div><small>"${BOSSES[j.boss].line}" · ${BOSSES[j.boss].n}</small><div class="jr"><span>💰 ${M(j.cash)} · ⭐ trust +${j.trust} · XP ${j.xp}</span><button data-job="${j.id}">ACCEPT</button></div></div>`).join('') || '<p class="empty">New offers arriving...</p>';
+      return `<div class="rankbar"><div><small>NETWORK RANK</small><strong>${RANKS[ri][1]}</strong></div><div class="mini big grow"><span style="width:${pct}%"></span></div><small>${H.xp} XP${nxt ? ' / ' + nxt[0] : ' MAX'} · ${H.done} jobs done</small></div><h4>Your bosses</h4><div class="bosses">${bosses}</div><h4>Active jobs (${H.active.length}/${maxA})</h4>${act}<h4>Offers</h4>${off}`;
+    }
+    const bk = H.bank, cr = bk.credit, due = bk.loans.reduce((a, l) => a + Math.min(l.pay, l.left), 0);
+    const offers = LOANS.map((o) => { const r = rateOf(o.rate), tot = Math.ceil(o.amt * (1 + r)), lock = cr < o.cr; return `<div class="job"><div class="jh"><b>${o.name}</b><span>${M(o.amt)}</span></div><small>${(r * 100).toFixed(1)}% interest · ${o.n} cycles · ${M(Math.ceil(tot / o.n))} auto-deducted per cycle</small><div class="jr"><span>${lock ? '🔒 Credit ' + o.cr + '+' : 'Total repay ' + M(tot)}</span><button data-loan="${o.id}" ${lock ? 'disabled' : ''}>BORROW</button></div></div>`; }).join('');
+    const mine = bk.loans.map((l) => `<div class="job act"><div class="jh"><b>${l.name}</b><span>${M(l.left)} left</span></div><small>${M(l.pay)} per cycle · ${Math.ceil(l.left / l.pay)} payments left</small><div class="jr"><span></span><button data-pay="${l.id}" class="${S.cash < l.left ? 'poor' : ''}">PAY OFF ${M(l.left)}</button></div></div>`).join('') || '<p class="empty">No loans. Borrowing early speeds up growth, but interest is real.</p>';
+    return `<div class="plot-metrics four"><div><small>CASH</small><strong>${M(S.cash)}</strong></div><div><small>DEBT</small><strong>${M(debt())}</strong></div><div><small>NET WORTH</small><strong>${M(worth())}</strong></div><div><small>CREDIT SCORE</small><strong class="${cr < 560 ? 'bad' : ''}">${cr}</strong></div></div><div class="bill">⏱ Next billing in <b>${mmss(H.cycleT)}</b> · loans due <b>${M(due)}</b> · limit ${M(limit())}${bk.missed ? ` · missed ${bk.missed}` : ''}</div>${adBtn('cash', `🎬 WATCH AD · +${M(adCash())} CASH`, H.adCashT > 0 ? `Ready in ${mmss(H.adCashT)}` : 'One free bonus every 5 minutes')}<h4>Your loans &amp; mortgages</h4>${mine}<h4>Borrow</h4>${offers}`;
+  }
+
+  function renderAll(force) {
+    if (force) Object.keys(sig).forEach((k) => delete sig[k]);
+    put('goalCard', goalHTML()); put('locBar', locBarHTML());
+    const lp = $('locPanel'); lp.hidden = !view; put('locPanel', locPanelHTML());
+    if (!$('hubOverlay').hidden && !pointerHeld) {
+      document.querySelectorAll('.hub-tabs button').forEach((b) => b.classList.toggle('on', b.dataset.nav === tab));
+      const T = { map: ['REAL ESTATE PORTFOLIO', 'Hyper City map', 'Tap a district, visit it, then rent, buy or finance it with the bank.'], jobs: ['CONTRACTS & RELATIONSHIPS', 'Jobs & bosses', 'Finish jobs to earn cash, trust and a bigger network.'], bank: ['FINANCE', 'City Bank', 'Loans and mortgages are deducted automatically every 30s.'], world: ['GLOBAL EXPANSION', 'World map', 'Every city is a fresh market with higher prices and bigger income. There is always a next one.'], daily: ['COME BACK DAILY', 'Rewards & missions', 'Claim your streak, finish missions and power up with boosts.'] }[tab];
+      $('hubEye').textContent = T[0]; $('hubTitle').textContent = T[1]; $('hubSub').textContent = T[2];
+      put('hubBody', hubHTML());
+    }
+    const gb = $('giftBtn'), bb = $('boostBtn'); gb.classList.toggle('ready', !dClaimed()); bb.textContent = H.boostT > 0 ? `⚡ ${mmss(H.boostT)}` : '⚡ x2'; bb.classList.toggle('ready', H.boostT > 0);
+    const ov = !$('levelOverlay').hidden, ab = $('adDouble'); ab.hidden = !ov || H.dblLevel === S.level; if (ov) ab.textContent = `🎬 WATCH AD · +${M(V.level().reward)} MORE`;
+    const free = H.board.length && H.active.length < 3 + (rankIdx() >= 2) + (rankIdx() >= 4);
+    $('jobDot').hidden = !free; $('bankDot').hidden = !(H.bank.loans.length && H.cycleT < 8 && S.cash < H.bank.loans.reduce((a, l) => a + Math.min(l.pay, l.left), 0));
+  }
+
+  // ---------- bottom HUD follows the visited location ----------
+  const phase = (t, i) => (t * .07 + i * .31) % 1;
+  function hudTick() {
+    if (!view) return;
+    const l = H.locs[view], n = l ? Math.min(7, l.lvl + 1) : 2, t = performance.now() / 1000;
+    let act = 0, wait = 0;
+    if (l) for (let i = 0; i < n; i++) { const ph = phase(t, i); if (ph < .78) act++; else if (ph < .9) wait++; }
+    $('capacityValue').textContent = `${act} / ${n}`; $('queueValue').textContent = String(wait);
+  }
+  setInterval(hudTick, 200);
+  // Visible play area on portrait phones = space above the bottom UI cluster, so bays never hide behind panels.
+  let safe = 0;
+  function measure() {
+    const W = innerWidth, Hh = innerHeight, land = W > Hh && Hh <= 600 && W <= 1100;
+    if (!land && !(W < 740 && Hh > W)) { safe = Hh; return; }
+    const els = land ? [document.querySelector('.build-dock'), document.querySelector('.bottom-hud')] : [$('locBar'), $('locPanel'), document.querySelector('.build-dock')];
+    let top = Hh;
+    for (const el of els) {
+      if (!el || el.hidden) continue; const cs = getComputedStyle(el); if (cs.display === 'none') continue;
+      const r = el.getBoundingClientRect(); if (r.height > 0) top = Math.min(top, r.top);
+    }
+    safe = clamp(top - 6, Hh * .5, Hh);
+  }
+  setInterval(measure, 300); window.addEventListener('resize', measure);
+
+  // ---------- 3D-ish location scene ----------
+  function drawLocation(w, h) {
+    if (!view) return false;
+    const c = V.ctx, p = PL[view], l = H.locs[view], t = performance.now() / 1000, m = w < 740;
+    V.drawBackground(w, h); c.fillStyle = CT[H.city % CT.length]; c.fillRect(0, 0, w, h);
+    const land = innerWidth > innerHeight && innerHeight <= 600 && innerWidth <= 1100, s = Math.min((land ? w - 270 : w) / (m ? 430 : 780), h / 560, 1.2), cx = land ? (w - 270) / 2 : w * (m ? .5 : .46), by = h * (m ? .41 : .43);
+    V.polygon(c, [[cx - 310 * s, h * .55], [cx + 310 * s, h * .55], [cx + 350 * s, h * .87], [cx - 350 * s, h * .87]], '#a9b89a', 'rgba(38,72,57,.35)');
+    V.polygon(c, [[cx - 290 * s, h * .57], [cx + 290 * s, h * .57], [cx + 325 * s, h * .85], [cx - 325 * s, h * .85]], '#6d8a76');
+    const bw = 300 * s, bh = 150 * s;
+    c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.ellipse(cx, by + bh / 2 + 8 * s, bw * .6, 14 * s, 0, 0, 7); c.fill();
+    V.roundedRect(c, cx - bw / 2, by - bh / 2, bw, bh, 10 * s, '#e3e9da', '#6f8f84');
+    V.roundedRect(c, cx - bw / 2 - 10 * s, by - bh / 2 - 16 * s, bw + 20 * s, 22 * s, 6 * s, p.col);
+    for (let i = 0; i < 5; i++) V.roundedRect(c, cx - bw / 2 + 14 * s + i * 56 * s, by + 28 * s, 40 * s, 30 * s, 4 * s, '#9cd5d0');
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `${58 * s}px system-ui`; c.fillText(p.icon, cx, by - 14 * s); c.textBaseline = 'alphabetic';
+    V.roundedRect(c, cx - 120 * s, by - bh / 2 - 56 * s, 240 * s, 30 * s, 9 * s, 'rgba(14,42,38,.9)');
+    c.fillStyle = '#e9f7dc'; c.font = `bold ${Math.max(9, 14 * s)}px system-ui`; c.fillText(p.name.toUpperCase(), cx, by - bh / 2 - 36 * s);
+    const n = l ? Math.min(7, l.lvl + 1) : 2, gap = Math.min(100 * s, 560 * s / n), x0 = cx - (n - 1) * gap / 2, y = h * (m ? .57 : .68);
+    for (let i = 0; i < n; i++) {
+      const x = x0 + i * gap, ph = phase(t, i), on = l && ph < .78, arr = Math.min(1, ph * 8);
+      c.globalAlpha = l ? 1 : .35; c.strokeStyle = 'rgba(230,242,210,.58)'; c.lineWidth = 2;
+      c.beginPath(); c.moveTo(x - 28 * s, y + 35 * s); c.lineTo(x - 20 * s, y + 88 * s); c.moveTo(x + 29 * s, y + 35 * s); c.lineTo(x + 37 * s, y + 88 * s); c.stroke();
+      V.drawCharger(x + 27 * s, y + 2 * s, s * .85, i >= 2, !!on);
+      if (on) { V.drawCar(x - 4 * s, y + 46 * s + (1 - arr) * 14, s * .78, COLORS[(i + view.length) % 6], i % 3 === 0, 0, arr); V.roundedRect(c, x - 24 * s, y + 18 * s, 47 * s, 5 * s, 3 * s, 'rgba(12,35,35,.55)'); V.roundedRect(c, x - 24 * s, y + 18 * s, 47 * s * (ph / .78), 5 * s, 3 * s, '#c6f17c'); }
+    }
+    c.globalAlpha = 1;
+    if (l && l.mgr) V.drawWorker(cx + Math.sin(t * 1.2) * 130 * s, y + 80 * s, s * .9, 0, '#e6bd70');
+    const col = l ? '#c7f36a' : '#ffcf7c', lab = modeTxt(l);
+    const ly = by + bh / 2 + 22 * s; V.roundedRect(c, cx - 62 * s, ly - 2 * s, 124 * s, 24 * s, 8 * s, 'rgba(14,42,38,.88)'); c.fillStyle = col; c.font = `bold ${Math.max(9, 12 * s)}px system-ui`; c.fillText(lab, cx, ly + 15 * s);
+    for (const pp of popups) if (pp.id === view && pp.c === H.city) { c.globalAlpha = 1 - pp.t / 2.2; c.fillStyle = '#d7ff8e'; c.font = `bold ${Math.max(12, 18 * s)}px system-ui`; c.fillText(pp.txt, cx + 150 * s, by - pp.t * 28 * s); c.globalAlpha = 1; }
+    return true;
+  }
+
+
+  // ---------- menus freeze the game + Poki SDK-safe ads ----------
+  let adBusy = false, locks = 0, pausedByMe = false, wantStart = false, sheetFn = null;
+  const sdk = () => window.PokiSDK;
+  const DEV = ['', 'localhost', '127.0.0.1'].includes(location.hostname);
+  const startG = () => { if (locks) wantStart = true; else startG(); };
+  function lock() { if (++locks === 1 && !S.paused) { pausedByMe = true; S.paused = true; V.stop(); } }
+  async function unlock(skipAd) {
+    if (--locks > 0) return; locks = 0;
+    if (!pausedByMe) return; pausedByMe = false; S.paused = false; lastT = performance.now(); V.lastFrame();
+    if (wantStart) { wantStart = false; if (!S.started) startG(); }
+    if (!skipAd) await commercial();
+    if (!S.paused && S.started && !S.levelComplete && !locks && !adBusy) V.play();
+  }
+  function openHub() { if (adBusy || !$('hubOverlay').hidden) return; $('hubOverlay').hidden = false; lock(); }
+  function closeHub() { if ($('hubOverlay').hidden) return; $('hubOverlay').hidden = true; unlock(false); }
+  // Poki: no SDK events may fire during an ad; gameplayStop before, gameplayStart after.
+  async function withAd(run) {
+    if (adBusy) return false; adBusy = true;
+    const wasPlaying = V.playing(), was = S.paused; S.paused = true; if (wasPlaying) V.stop();
+    let ok = false; try { ok = await run(); } catch (_) { ok = false; }
+    S.paused = was; adBusy = false; lastT = performance.now(); V.lastFrame(); if (wasPlaying) V.play();
+    return ok;
+  }
+  // Commercial break: only when leaving a menu/pause back into gameplay. Poki decides how often it really shows.
+  async function commercial() {
+    const s = sdk(); if (!S.started || adBusy || !s || typeof s.commercialBreak !== 'function') return;
+    await withAd(() => s.commercialBreak());
+  }
+  // Rewarded break: only from a player tap. No reward unless the ad finished (also when blocked).
+  async function rewarded(grant) {
+    const s = sdk();
+    if (!s || typeof s.rewardedBreak !== 'function') { if (DEV) { grant(); return true; } V.showToast('Ads are not available right now', '#ffd48a'); return false; }
+    const ok = await withAd(() => s.rewardedBreak());
+    if (ok) grant(); else V.showToast('No reward: the ad was not completed', '#ffd48a');
+    return ok;
+  }
+  // Reward prompt with a bigger green standard button above the amber 🎬 reward button.
+  function askAd(title, text, fn) {
+    if (adBusy || !$('adSheet').hidden) return;
+    $('adTitle').textContent = title; $('adText').textContent = text; sheetFn = fn; $('adSheet').hidden = false; lock();
+  }
+  function closeSheet(skip) { if ($('adSheet').hidden) return; $('adSheet').hidden = true; sheetFn = null; unlock(skip); }
+  const adCash = () => Math.round(400 + S.level * 300);
+  const adBtn = (k, label, sub) => `<div class="adrow"><button class="ad-btn ${k === 'cash' && H.adCashT > 0 ? 'poor' : ''}" data-ad="${k}">${label}</button><small>${sub}</small></div>`;
+  const boost = (s) => { H.boostT = Math.min(900, H.boostT + s); };
+  function doAd(k) {
+    if (k === 'boost') return askAd('2x income', 'Double fares and location income for 2 minutes.', () => { boost(120); V.showToast('2x income for 2 minutes!', '#9be7ff'); done(); });
+    if (k === 'cash') { if (H.adCashT > 0) return V.showToast(`Bonus ready in ${mmss(H.adCashT)}`, '#ffd48a'); return askAd('Bonus cash', `Get ${M(adCash())} cash right now.`, () => { gain(adCash()); H.adCashT = 300; V.showToast(`+${M(adCash())} bonus cash!`, '#d7ff8e'); done(); }); }
+    if (k === 'lvl') { if (H.dblLevel === S.level) return; return rewarded(() => { H.dblLevel = S.level; gain(V.level().reward); V.showToast(`Bonus doubled! +${M(V.level().reward)}`, '#d7ff8e'); done(); }); }
+  }
+
+  // ---------- daily reward & missions ----------
+  const day = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const yday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return day(d); };
+  const DM = [1, 1.3, 1.6, 2, 2.5, 3, 5];
+  const dayAmt = (i) => Math.round(300 * (1 + (S.level - 1) * .5 + locTotal() * .1) * DM[i]);
+  const dClaimed = () => H.daily.last === day();
+  const dCur = () => dClaimed() ? (H.daily.streak - 1) % 7 : (H.daily.last === yday() ? H.daily.streak % 7 : 0);
+  function claimDaily(dbl) {
+    if (dClaimed()) return;
+    const ns = H.daily.last === yday() ? H.daily.streak + 1 : 1, i = (ns - 1) % 7, amt = dayAmt(i) * (dbl ? 2 : 1);
+    H.daily = { last: day(), streak: ns }; gain(amt); startG();
+    if (i === 2) boost(120); if (i === 6) boost(300);
+    V.showToast(`Day ${ns} reward: +${M(amt)}${i === 2 || i === 6 ? ' + income boost' : ''}`, '#d7ff8e'); done();
+  }
+  function ensureDM() {
+    const t = day(); if (H.dm && H.dm.day === t) return; const L = S.level;
+    H.dm = { day: t, list: [
+      { k: 'serve', txt: 'Charge cars', goal: 12 + L * 4, b: S.totalServed, rew: 250 + L * 120, claimed: false },
+      { k: 'jobs', txt: 'Finish jobs', goal: 2, b: H.done, rew: 350 + L * 150, claimed: false },
+      { k: 'earn', txt: 'Earn cash', goal: Math.round(500 * Math.pow(1.3, L)), b: H.earned, rew: 300 + L * 130, claimed: false }] };
+  }
+  const dmProg = (m) => m.k === 'serve' ? S.totalServed - m.b : m.k === 'jobs' ? H.done - m.b : Math.floor(H.earned - m.b);
+  function dailyHTML() {
+    ensureDM(); const cur = dCur(), cl = dClaimed();
+    const days = DM.map((_, i) => `<div class="day ${i < cur || (cl && i === cur) ? 'got' : i === cur ? 'now' : ''}"><small>DAY ${i + 1}</small><b>${M(dayAmt(i))}</b>${i === 2 || i === 6 ? '<em>⚡ boost</em>' : ''}</div>`).join('');
+    const ms = H.dm.list.map((m, i) => { const p = Math.min(m.goal, dmProg(m)), ok = p >= m.goal; return `<div class="job ${ok ? 'act' : ''}"><div class="jh"><b>${m.txt} · ${m.goal}</b><span>${M(m.rew)}</span></div><div class="mini big"><span style="width:${p / m.goal * 100}%"></span></div><div class="jr"><span>${p}/${m.goal}</span><button data-dm="${i}" ${ok && !m.claimed ? '' : 'disabled'}>${m.claimed ? 'CLAIMED' : 'CLAIM'}</button></div></div>`; }).join('');
+    const amt = dayAmt(cur);
+    return `<div class="daily7">${days}</div>${cl ? `<p class="empty">Reward claimed. Come back tomorrow to keep your streak (day ${H.daily.streak}).</p>` : `<div class="lp-a"><button data-claim="1">CLAIM DAY ${cur + 1}<small>${M(amt)}</small></button></div>${adBtn('x2', `🎬 WATCH AD · CLAIM ${M(amt * 2)}`, 'Double today’s reward')}`}<h4>Daily missions</h4>${ms}<h4>Boost</h4>${adBtn('boost', '🎬 WATCH AD · 2X INCOME', H.boostT > 0 ? `Active: ${mmss(H.boostT)} left` : 'Doubles fares and location income for 2 minutes')}`;
+  }
+
+  // ---------- world map (endless cities) ----------
+  function travel(i) {
+    H.cities[H.city] = H.locs; H.city = i; H.locs = H.cities[i] = H.cities[i] || {}; applyCity();
+    view = null; sel = 'mall'; $('gameRoot').classList.remove('visiting'); tab = 'map';
+    V.showToast(`Welcome to ${cityName()}!`, '#9be7ff'); V.updateUI(); V.saveGame(); save(); renderAll(true); 
+  }
+  function openCity(i) {
+    if (S.level < cityLv(i)) return V.showToast(`Reach company level ${cityLv(i)} first`, '#ffd48a');
+    if (S.cash < cityCost(i)) return need(cityCost(i));
+    spend(cityCost(i)); H.openCities.push(i); startG(); travel(i);
+  }
+  function worldHTML() {
+    const hi = Math.max(...H.openCities), tot = allCities();
+    return `<div class="worldgrid">${Array.from({ length: hi + 3 }, (_, i) => {
+      const open = H.openCities.includes(i), here = i === H.city, n = Object.keys(tot[i] || {}).length;
+      const btn = here ? '<button disabled>YOU ARE HERE</button>' : open ? `<button data-travel="${i}">✈ TRAVEL</button>` : S.level < cityLv(i) ? `<button disabled>🔒 LEVEL ${cityLv(i)}</button>` : `<button data-open="${i}" class="${S.cash < cityCost(i) ? 'poor' : ''}">OPEN CITY · ${M(cityCost(i))}</button>`;
+      return `<div class="city-card ${here ? 'here' : ''} ${open ? '' : 'off'}"><span class="ci">${CI[i % CI.length]}</span><b>${cityName(i)}</b><small>Income x${im(i).toFixed(1)} · Land x${pm(i).toFixed(1)}</small><small>${open ? n + ' / 9 locations' : 'New market'}</small>${btn}</div>`; }).join('')}</div><p class="empty">Each new city multiplies location income. Own more locations to meet the endless network goals.</p>`;
+  }
+
+  // ---------- events ----------
+  document.addEventListener('pointerdown', () => { pointerHeld = true; }, true);
+  document.addEventListener('pointerup', () => { pointerHeld = false; }, true);
+  document.addEventListener('pointercancel', () => { pointerHeld = false; }, true);
+  window.addEventListener('keydown', (e) => {
+    if (locks > 0 && (e.key === 'Escape' || e.key === 'p' || e.key === 'P')) { e.stopPropagation(); e.preventDefault(); if (!$('adSheet').hidden) closeSheet(false); else closeHub(); }
+  }, true);
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.id === 'saveBtn') { saveAll(true); V.showToast('Game saved', '#d7ff8e'); return; }
+    if (t.dataset.nav) { tab = t.dataset.nav; openHub(); renderAll(true); return; }
+    if (t.id === 'hubClose') { closeHub(); return; }
+    if (t.id === 'adNo') { closeSheet(false); return; }
+    if (t.id === 'adYes') { const f = sheetFn; (async () => { const ok = await rewarded(() => f && f()); closeSheet(ok); })(); return; }
+    if ('view' in t.dataset) { setView(t.dataset.view); return; }
+    if (t.dataset.sel) { sel = t.dataset.sel; renderAll(true); return; }
+    if (t.dataset.do) { if (t.dataset.do === 'all') collectAll(); else act(t.dataset.do, t.dataset.id); return; }
+    if (t.dataset.claim) { claimDaily(false); return; }
+    if (t.dataset.ad) { if (t.dataset.ad === 'x2') rewarded(() => claimDaily(true)); else doAd(t.dataset.ad); return; }
+    if (t.dataset.dm) { const m = H.dm.list[+t.dataset.dm]; if (m && !m.claimed && dmProg(m) >= m.goal) { m.claimed = true; gain(m.rew); V.showToast(`Mission reward +${M(m.rew)}`, '#d7ff8e'); done(); } return; }
+    if (t.dataset.travel) { travel(+t.dataset.travel); return; }
+    if (t.dataset.open) { openCity(+t.dataset.open); return; }
+    if (t.dataset.job) accept(+t.dataset.job);
+    if (t.dataset.loan) takeLoan(t.dataset.loan);
+    if (t.dataset.pay) payoff(+t.dataset.pay);
+  });
+
+  window.VVX = { safeH: () => safe || innerHeight, drawLocation, fareMult, locTotal, cityName, reset() { H = fresh(); applyCity(); ensureDM(); view = null; popups = []; try { localStorage.removeItem(KEY); } catch (_) { /* ignore */ } $('gameRoot').classList.remove('visiting'); lastCash = S.cash; renderAll(true); }, get view() { return view; } };
+
+  load(); ensureDM();
+  $('continueButton').addEventListener('click', () => setTimeout(commercial, 500));
+  if (!H.board.length) for (let i = 0; i < 3; i++) { const k = pick(Object.keys(BOSSES).filter(bossOn)); if (!H.board.some((x) => x.boss === k)) H.board.push(mkJob(k)); }
+  document.querySelectorAll('.property-divider,.property-card').forEach((n) => n.remove());
+  renderAll(true);
+  window.addEventListener('pagehide', () => saveAll(false));
+})();
+
+</script>
+</body>
+</html>
