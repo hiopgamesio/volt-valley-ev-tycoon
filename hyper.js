@@ -264,7 +264,9 @@
 ${aj ? `<div class="goal-job">${b.ic} <span>${aj.title}</span><b>${mmss(Math.max(0, aj.left))}</b></div><div class="progress-track"><span style="width:${clamp(aj.prog / aj.goal * 100, 0, 100)}%"></span></div>` : `<div class="goal-job idle">💼 Open <b>JOBS</b> for paid contracts</div>`}`;
   }
   function locBarHTML() {
-    return `<button data-nav="world">📍 ${cityName()}</button><button data-view="" class="${!view ? 'on' : ''}">⚡ Main</button>` + PLOTS.map((p) => { const l = H.locs[p.id]; return `<button data-view="${p.id}" class="${view === p.id ? 'on' : ''} ${l ? 'own' : S.level < p.lv ? 'lock' : ''}">${p.icon} ${l ? '' : S.level < p.lv ? '🔒' : '＋'}</button>`; }).join('');
+    const nx = H.city + 1, op = H.openCities.includes(nx);
+    const fly = `<button ${op ? 'data-travel' : 'data-open'}="${nx}">✈️ ${cityName(nx)}${op || H.locs.airport ? '' : ' 🔒'}</button>`;
+    return `<button data-nav="world">📍 ${cityName()}</button><button data-view="" class="${!view ? 'on' : ''}">⚡ Main</button>` + PLOTS.map((p) => { const l = H.locs[p.id]; return `<button data-view="${p.id}" class="${view === p.id ? 'on' : ''} ${l ? 'own' : S.level < p.lv ? 'lock' : ''}">${p.icon} ${l ? '' : S.level < p.lv ? '🔒' : '＋'}</button>`; }).join('') + fly;
   }
   function locPanelHTML() {
     if (!view) return '';
@@ -325,10 +327,10 @@ ${aj ? `<div class="goal-job">${b.ic} <span>${aj.title}</span><b>${mmss(Math.max
   function drawLocation(w, h) {
     if (!view) return false;
     const c = V.ctx, p = PL[view], l = H.locs[view], t = performance.now() / 1000, m = w < 740;
-    V.drawBackground(w, h); c.fillStyle = CT[H.city % CT.length]; c.fillRect(0, 0, w, h);
+    V.drawBackground(w, h); 
     const s = Math.min(w / (m ? 430 : 780), h / 560, 1.2), cx = w * (m ? .5 : .46), by = h * (m ? .41 : .43);
-    V.polygon(c, [[cx - 310 * s, h * .55], [cx + 310 * s, h * .55], [cx + 350 * s, h * .87], [cx - 350 * s, h * .87]], '#a9b89a', 'rgba(38,72,57,.35)');
-    V.polygon(c, [[cx - 290 * s, h * .57], [cx + 290 * s, h * .57], [cx + 325 * s, h * .85], [cx - 325 * s, h * .85]], '#6d8a76');
+    V.polygon(c, [[cx - 310 * s, h * .55], [cx + 310 * s, h * .55], [cx + 350 * s, h * .87], [cx - 350 * s, h * .87]], '#c4c7c2', 'rgba(20,30,30,.4)');
+    V.polygon(c, [[cx - 290 * s, h * .57], [cx + 290 * s, h * .57], [cx + 325 * s, h * .85], [cx - 325 * s, h * .85]], '#6c7478');
     const bw = 300 * s, bh = 150 * s;
     c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.ellipse(cx, by + bh / 2 + 8 * s, bw * .6, 14 * s, 0, 0, 7); c.fill();
     V.roundedRect(c, cx - bw / 2, by - bh / 2, bw, bh, 10 * s, '#e3e9da', '#6f8f84');
@@ -425,7 +427,7 @@ ${aj ? `<div class="goal-job">${b.ic} <span>${aj.title}</span><b>${mmss(Math.max
     V.showToast(`Welcome to ${cityName()}!`, '#9be7ff'); V.updateUI(); V.saveGame(); save(); renderAll(true); setTimeout(commercial, 600);
   }
   function openCity(i) {
-    if (S.level < cityLv(i)) return V.showToast(`Reach company level ${cityLv(i)} first`, '#ffd48a');
+    if (S.level < cityLv(i) && !(i === H.city + 1 && H.locs.airport)) return V.showToast(`Own Airport Link or reach level ${cityLv(i)}`, '#ffd48a');
     if (S.cash < cityCost(i)) return need(cityCost(i));
     spend(cityCost(i)); H.openCities.push(i); V.start(); travel(i);
   }
@@ -433,7 +435,7 @@ ${aj ? `<div class="goal-job">${b.ic} <span>${aj.title}</span><b>${mmss(Math.max
     const hi = Math.max(...H.openCities), tot = allCities();
     return `<div class="worldgrid">${Array.from({ length: hi + 3 }, (_, i) => {
       const open = H.openCities.includes(i), here = i === H.city, n = Object.keys(tot[i] || {}).length;
-      const btn = here ? '<button disabled>YOU ARE HERE</button>' : open ? `<button data-travel="${i}">✈ TRAVEL</button>` : S.level < cityLv(i) ? `<button disabled>🔒 LEVEL ${cityLv(i)}</button>` : `<button data-open="${i}" class="${S.cash < cityCost(i) ? 'poor' : ''}">OPEN CITY · ${M(cityCost(i))}</button>`;
+      const btn = here ? '<button disabled>YOU ARE HERE</button>' : open ? `<button data-travel="${i}">✈ TRAVEL</button>` : S.level < cityLv(i) && !(i === H.city + 1 && H.locs.airport) ? `<button disabled>🔒 LEVEL ${cityLv(i)}</button>` : `<button data-open="${i}" class="${S.cash < cityCost(i) ? 'poor' : ''}">OPEN CITY · ${M(cityCost(i))}</button>`;
       return `<div class="city-card ${here ? 'here' : ''} ${open ? '' : 'off'}"><span class="ci">${CI[i % CI.length]}</span><b>${cityName(i)}</b><small>Income x${im(i).toFixed(1)} · Land x${pm(i).toFixed(1)}</small><small>${open ? n + ' / 9 locations' : 'New market'}</small>${btn}</div>`; }).join('')}</div><p class="empty">Each new city multiplies location income. Own more locations to meet the endless network goals.</p>`;
   }
 
@@ -459,7 +461,7 @@ ${aj ? `<div class="goal-job">${b.ic} <span>${aj.title}</span><b>${mmss(Math.max
     if (t.dataset.pay) payoff(+t.dataset.pay);
   });
 
-  window.VVX = { drawLocation, fareMult, locTotal, cityName, reset() { H = fresh(); applyCity(); ensureDM(); view = null; popups = []; try { localStorage.removeItem(KEY); } catch (_) { /* ignore */ } $('gameRoot').classList.remove('visiting'); lastCash = S.cash; renderAll(true); }, get view() { return view; } };
+  window.VVX = { city: () => H.city, drawLocation, fareMult, locTotal, cityName, reset() { H = fresh(); applyCity(); ensureDM(); view = null; popups = []; try { localStorage.removeItem(KEY); } catch (_) { /* ignore */ } $('gameRoot').classList.remove('visiting'); lastCash = S.cash; renderAll(true); }, get view() { return view; } };
 
   load(); ensureDM();
   $('continueButton').addEventListener('click', () => setTimeout(commercial, 500));

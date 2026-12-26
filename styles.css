@@ -288,3 +288,28 @@ button { color: inherit; font: inherit; }
 .hub-tabs { overflow-x:auto; } .hub-tabs button { white-space:nowrap; }
 @media (max-width:900px) { #sideBtns { left:10px; top:212px; } #sideBtns button { width:44px; height:40px; } .hub-tabs button { padding:9px 8px; font-size:8px; } .daily7 { gap:3px; } .day b { font-size:8px; } }
 .lp-a > [data-claim] { grid-column:1 / -1; align-items:center; }
+
+/* mobile + touch */
+html, body { overscroll-behavior: none; }
+button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; }
+button:active { filter: brightness(1.15); scale: .95; }
+.topbar, #goalCard, #sideBtns, .station-label { margin-top: env(safe-area-inset-top, 0px); }
+.bottom-hud, .build-dock, #locBar, #locPanel { margin-bottom: env(safe-area-inset-bottom, 0px); }
+.topbar, .bottom-hud, .build-dock { margin-left: env(safe-area-inset-left, 0px); margin-right: env(safe-area-inset-right, 0px); }
+@media (max-width: 900px), (max-height: 600px) {
+  .build-list { scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+  .build-card { scroll-snap-align: start; }
+  .build-copy strong { font-size: 11px; } .build-copy small { font-size: 9px; }
+  .close-management { min-width: 44px; min-height: 44px; }
+}
+
+/* v2 ui/ux */
+.build-list .build-card[data-upgrade] { background-image: linear-gradient(90deg, #c7f36a var(--p, 0%), rgba(255,255,255,.12) 0); background-size: 100% 4px; background-position: bottom; background-repeat: no-repeat; }
+.build-list .build-card.can { outline: 2px solid #c7f36a; outline-offset: -2px; }
+.build-list .build-card[data-upgrade]:not(.can) .build-art { filter: grayscale(.8); opacity: .7; }
+button:focus-visible { outline: 3px solid #fff6b8; outline-offset: 2px; }
+#sideBtns button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 46px; height: 46px; line-height: 1.1; }
+#sideBtns button[hidden] { display: none; }
+#giftBtn::after, #boostBtn::after, #sndBtn::after, #sideBtns [aria-label*="ave"]::after { font: 700 9px system-ui; content: 'Gift'; }
+#boostBtn::after { content: 'Boost'; } #sndBtn::after { content: 'Sound'; } #sideBtns [aria-label*="ave"]::after { content: 'Save'; }
+#sndBtn { border-radius: 12px; border: 1px solid rgba(201,255,229,.25); background: rgba(14,42,38,.9); color: #fff; }
